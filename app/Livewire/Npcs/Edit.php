@@ -83,7 +83,7 @@ class Edit extends Component
 
         $org = $this->npc->organizations()->with('organization')->get()->map(fn ($c) => [
             'id' => $c->id, 'type' => 'org', 'model' => $c->organization,
-            'name' => $c->organization->name, 'label' => 'Org',
+            'name' => $c->organization->name, 'label' => 'Organization',
             'route' => route('organizations.edit', $c->organization),
             'relationshipType' => $c->relationship_type, 'notes' => $c->notes,
         ]);

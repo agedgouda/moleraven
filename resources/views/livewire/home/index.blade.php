@@ -41,6 +41,22 @@
             @endauth
         </div>
 
+        @php
+            $egoConns = $this->contacts->map(fn ($c) => [
+                'name'     => $c['name'],
+                'label'    => $c['type'],
+                'relation' => $c['type'],
+                'route'    => $c['route'],
+                'imageUrl' => $c['model']?->image_path ? asset('storage/' . $c['model']->image_path) : null,
+            ])->values()->toArray();
+            $egoCenter = [
+                'name'     => $this->latestEntry->character->name,
+                'type'     => 'PC',
+                'imageUrl' => $this->latestEntry->character->image_path ? asset('storage/' . $this->latestEntry->character->image_path) : null,
+                'route'    => route('pcs.show', $this->latestEntry->character),
+            ];
+        @endphp
+
         <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
             {{-- Left: entry --}}
             <div class="lg:col-span-2">
@@ -51,48 +67,12 @@
                 @endif
             </div>
 
-            {{-- Right: contacts --}}
-            <div class="space-y-3">
-                <flux:input wire:model.live="contactSearch" placeholder="Filter..." icon="magnifying-glass" size="sm" clearable />
-
-                @if ($this->contacts->isNotEmpty())
-                    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700">
-                        <table class="w-full text-sm">
-                            <thead class="border-b border-zinc-100 dark:border-zinc-700">
-                                <tr>
-                                    <th class="px-4 py-2 text-left font-semibold text-zinc-500 dark:text-zinc-400">
-                                        <button wire:click="sortContacts('name')" class="flex items-center gap-1 hover:text-zinc-700 dark:hover:text-zinc-200">
-                                            Name <span>{{ $contactSortBy === 'name' ? ($contactSortDir === 'asc' ? '↑' : '↓') : '' }}</span>
-                                        </button>
-                                    </th>
-                                    <th class="px-4 py-2 text-left font-semibold text-zinc-500 dark:text-zinc-400">
-                                        <button wire:click="sortContacts('type')" class="flex items-center gap-1 hover:text-zinc-700 dark:hover:text-zinc-200">
-                                            Type <span>{{ $contactSortBy === 'type' ? ($contactSortDir === 'asc' ? '↑' : '↓') : '' }}</span>
-                                        </button>
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-zinc-100 dark:divide-zinc-700">
-                                @foreach ($this->contacts as $contact)
-                                    <tr class="{{ $loop->odd ? 'bg-zinc-200 dark:bg-zinc-800/40' : '' }} cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-700/40"
-                                        onclick="window.location='{{ $contact['route'] }}'">
-                                        <td class="px-4 py-2">
-                                            <span class="inline-flex items-center gap-2 font-medium text-zinc-800 dark:text-zinc-200">
-                                                <x-entity-icon :model="$contact['model']" />
-                                                {{ $contact['name'] }}
-                                            </span>
-                                        </td>
-                                        <td class="px-4 py-2 text-zinc-600 dark:text-zinc-300">{{ $contact['type'] }}</td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @elseif ($contactSearch !== '')
-                    <flux:text class="text-sm text-zinc-400">No contacts found.</flux:text>
-                @endif
+            {{-- Right: ego-network --}}
+            <div>
+                <x-ego-network :center="$egoCenter" :connections="$egoConns" />
             </div>
         </div>
+
         <div class="flex items-center justify-between border-t border-zinc-200 pt-4 dark:border-zinc-700">
             <flux:button
                 wire:click="goToPrevious"

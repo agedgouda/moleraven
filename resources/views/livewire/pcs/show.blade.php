@@ -24,49 +24,19 @@
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div class="space-y-6 lg:col-span-2">
 
-            {{-- Connections / Background / Inventory tabs --}}
-            <div class="rounded-xl border border-zinc-200 dark:border-zinc-700" x-data="{ tab: 'connections' }">
+            @php
+                $networkConns = $this->connections->map(fn($c) => ['name' => $c['name'], 'label' => $c['label'], 'relation' => $c['relation'], 'route' => $c['route'], 'imageUrl' => $c['model']?->image_path ? asset('storage/' . $c['model']->image_path) : null])->values()->toArray();
+            @endphp
+            <x-ego-network :center="['name' => $character->name, 'type' => 'PC', 'imageUrl' => $character->image_path ? asset('storage/' . $character->image_path) : null]" :connections="$networkConns" />
+
+
+            {{-- Background / Inventory tabs --}}
+            <div class="rounded-xl border border-zinc-200 dark:border-zinc-700" x-data="{ tab: 'background' }">
                 <div class="border-b border-zinc-200 px-4 pb-1 dark:border-zinc-700">
                     <flux:navbar class="pb-2">
-                        <flux:navbar.item :current="false" x-on:click="tab = 'connections'" x-bind:data-current="tab === 'connections' ? '' : null">Connections</flux:navbar.item>
                         <flux:navbar.item :current="false" x-on:click="tab = 'background'" x-bind:data-current="tab === 'background' ? '' : null">Background</flux:navbar.item>
                         <flux:navbar.item :current="false" x-on:click="tab = 'inventory'" x-bind:data-current="tab === 'inventory' ? '' : null">Inventory</flux:navbar.item>
                     </flux:navbar>
-                </div>
-
-                {{-- Connections --}}
-                <div x-show="tab === 'connections'" class="p-6">
-                    @if ($this->connections->isEmpty())
-                        <flux:text class="text-sm text-zinc-400">No connections.</flux:text>
-                    @else
-                        <table class="w-full text-sm">
-                            <thead class="border-b border-zinc-100 dark:border-zinc-700">
-                                <tr>
-                                    <th class="px-4 py-2 text-left font-semibold text-zinc-500 dark:text-zinc-400">Name</th>
-                                    <th class="px-4 py-2 text-left font-semibold text-zinc-500 dark:text-zinc-400">Type</th>
-                                    <th class="px-4 py-2 text-left font-semibold text-zinc-500 dark:text-zinc-400">Relation</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-zinc-100 dark:divide-zinc-700">
-                                @foreach ($this->connections as $conn)
-                                    <tr class="{{ $loop->odd ? 'bg-zinc-200 dark:bg-zinc-800/40' : '' }} cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-700/40"
-                                        onclick="window.location='{{ $conn['route'] }}'">
-                                        <td class="px-4 py-2">
-                                            <span class="inline-flex items-center gap-2 font-medium text-zinc-800 dark:text-zinc-200">
-                                                <x-entity-icon :model="$conn['model']" />
-                                                {{ $conn['name'] }}
-                                            </span>
-                                            @if ($conn['notes'])
-                                                <div class="truncate text-xs text-zinc-400">{{ $conn['notes'] }}</div>
-                                            @endif
-                                        </td>
-                                        <td class="px-4 py-2 text-zinc-600 dark:text-zinc-300">{{ $conn['label'] }}</td>
-                                        <td class="px-4 py-2 text-zinc-600 dark:text-zinc-300">{{ $conn['relation'] }}</td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    @endif
                 </div>
 
                 {{-- Background --}}

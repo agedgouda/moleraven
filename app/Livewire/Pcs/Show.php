@@ -62,7 +62,7 @@ class Show extends Component
         $orgs = $this->character->organizations()->with('organization')->get()->map(fn (CharacterOrganization $c) => [
             'model' => $c->organization,
             'name' => $c->organization->name,
-            'label' => 'Org',
+            'label' => 'Organization',
             'relation' => $c->relationship_type->label(),
             'notes' => $c->notes,
             'route' => route('organizations.show', $c->organization),

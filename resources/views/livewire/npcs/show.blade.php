@@ -20,41 +20,10 @@
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div class="space-y-6 lg:col-span-2">
 
-            {{-- Connections --}}
-            @if ($this->connections->isNotEmpty())
-                <div class="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-700">
-                    <div class="px-6 pt-6 pb-4">
-                        <flux:heading size="lg">Connections</flux:heading>
-                    </div>
-                    <table class="w-full text-sm">
-                        <thead class="border-b border-zinc-100 dark:border-zinc-700">
-                            <tr>
-                                <th class="px-4 py-2 text-left font-semibold text-zinc-500 dark:text-zinc-400">Name</th>
-                                <th class="px-4 py-2 text-left font-semibold text-zinc-500 dark:text-zinc-400">Type</th>
-                                <th class="px-4 py-2 text-left font-semibold text-zinc-500 dark:text-zinc-400">Relation</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-zinc-100 dark:divide-zinc-700">
-                            @foreach ($this->connections as $conn)
-                                <tr class="{{ $loop->odd ? 'bg-zinc-200 dark:bg-zinc-800/40' : '' }} {{ $conn['route'] ? 'cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-700/40' : '' }}"
-                                    @if ($conn['route']) onclick="window.location='{{ $conn['route'] }}'" @endif>
-                                    <td class="px-4 py-2">
-                                        <span class="inline-flex items-center gap-2 font-medium text-zinc-800 dark:text-zinc-200">
-                                            <x-entity-icon :model="$conn['model']" />
-                                            {{ $conn['name'] }}
-                                        </span>
-                                        @if ($conn['notes'])
-                                            <div class="truncate text-xs text-zinc-400">{{ $conn['notes'] }}</div>
-                                        @endif
-                                    </td>
-                                    <td class="px-4 py-2 text-zinc-600 dark:text-zinc-300">{{ $conn['label'] }}</td>
-                                    <td class="px-4 py-2 text-zinc-600 dark:text-zinc-300">{{ $conn['relation'] }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @endif
+            @php
+                $networkConns = $this->connections->map(fn($c) => ['name' => $c['name'], 'label' => $c['label'], 'relation' => $c['relation'], 'route' => $c['route'], 'imageUrl' => $c['model']?->image_path ? asset('storage/' . $c['model']->image_path) : null])->values()->toArray();
+            @endphp
+            <x-ego-network :center="['name' => $npc->name, 'type' => 'NPC', 'imageUrl' => $npc->image_path ? asset('storage/' . $npc->image_path) : null]" :connections="$networkConns" />
 
             {{-- Notes --}}
             @if ($npc->notes)

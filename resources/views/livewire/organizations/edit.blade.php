@@ -140,7 +140,7 @@
                 <flux:field>
                     <flux:label>Relationship</flux:label>
                     <flux:select wire:model="connectionModalOrgRelType">
-                        @foreach($orgRelationshipTypes as $type)
+                        @foreach($orgOrgRelationshipTypes as $type)
                             <option value="{{ $type->value }}">{{ $type->label() }}</option>
                         @endforeach
                     </flux:select>

@@ -6,6 +6,9 @@
     <body class="min-h-screen bg-white dark:bg-zinc-800">
         <flux:header class="border-b border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 pl-6! pr-6!">
             <x-app-logo href="{{ route('home') }}" wire:navigate />
+            <flux:navbar class="ml-4">
+                <flux:navbar.item href="{{ route('connections.map') }}" wire:navigate>Encyclopedia Galactica</flux:navbar.item>
+            </flux:navbar>
             <flux:spacer />
             @auth
                 <flux:button href="{{ route('party') }}" variant="ghost" size="sm" wire:navigate>Dashboard</flux:button>

@@ -4,6 +4,7 @@ namespace App\Livewire\Organizations;
 
 use App\Enums\NpcRelationshipType;
 use App\Enums\OrganizationRelationshipType;
+use App\Enums\OrgOrgRelationshipType;
 use App\Livewire\Concerns\HasConnectionFilters;
 use App\Models\Character;
 use App\Models\CharacterOrganization;
@@ -55,7 +56,7 @@ class Edit extends Component
 
     public ?int $connectionModalOrgId = null;
 
-    public string $connectionModalOrgRelType = 'ally';
+    public string $connectionModalOrgRelType = 'enemy';
 
     public string $connectionModalNotes = '';
 
@@ -130,7 +131,7 @@ class Edit extends Component
 
         $orgs = $this->orgConnections->map(fn ($c) => [
             'id' => $c['id'], 'type' => 'org', 'model' => $c['org'],
-            'name' => $c['org']->name, 'label' => 'Org',
+            'name' => $c['org']->name, 'label' => 'Organization',
             'route' => route('organizations.edit', $c['org']),
             'relationshipType' => $c['relationship_type'], 'notes' => $c['notes'],
         ]);
@@ -165,7 +166,7 @@ class Edit extends Component
             $this->connectionModalNpcId = null;
             $this->connectionModalNpcRelType = 'member';
             $this->connectionModalOrgId = null;
-            $this->connectionModalOrgRelType = 'ally';
+            $this->connectionModalOrgRelType = 'enemy';
         }
 
         $this->modal('org-connection-modal')->show();
@@ -259,6 +260,7 @@ class Edit extends Component
         return view('livewire.organizations.edit', [
             'types' => self::TYPES,
             'orgRelationshipTypes' => OrganizationRelationshipType::cases(),
+            'orgOrgRelationshipTypes' => OrgOrgRelationshipType::cases(),
             'npcRelationshipTypes' => NpcRelationshipType::cases(),
             'allCharacters' => $allCharacters,
             'allNpcs' => $allNpcs,

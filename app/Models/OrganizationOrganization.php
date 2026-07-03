@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Enums\OrganizationRelationshipType;
+use App\Enums\OrgOrgRelationshipType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $organization_id
  * @property int $related_organization_id
- * @property OrganizationRelationshipType $relationship_type
+ * @property OrgOrgRelationshipType $relationship_type
  * @property string|null $notes
  * @property-read Organization $organization
  * @property-read Organization $relatedOrganization
@@ -21,7 +21,7 @@ class OrganizationOrganization extends Model
 {
     protected function casts(): array
     {
-        return ['relationship_type' => OrganizationRelationshipType::class];
+        return ['relationship_type' => OrgOrgRelationshipType::class];
     }
 
     /** @return BelongsTo<Organization, $this> */

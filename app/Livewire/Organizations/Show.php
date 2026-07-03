@@ -46,7 +46,7 @@ class Show extends Component
         $outgoing = $this->organization->orgLinks()->with('relatedOrganization')->get()->map(fn (OrganizationOrganization $c) => [
             'model' => $c->relatedOrganization,
             'name' => $c->relatedOrganization->name,
-            'label' => 'Org',
+            'label' => 'Organization',
             'relation' => $c->relationship_type->label(),
             'notes' => $c->notes,
             'route' => route('organizations.show', $c->relatedOrganization),
@@ -55,7 +55,7 @@ class Show extends Component
         $incoming = $this->organization->orgLinkedBy()->with('organization')->get()->map(fn (OrganizationOrganization $c) => [
             'model' => $c->organization,
             'name' => $c->organization->name,
-            'label' => 'Org',
+            'label' => 'Organization',
             'relation' => $c->relationship_type->label(),
             'notes' => $c->notes,
             'route' => route('organizations.show', $c->organization),

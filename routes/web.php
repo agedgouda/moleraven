@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Animals;
+use App\Livewire\Connections;
 use App\Livewire\DiaryEntries;
 use App\Livewire\Home;
 use App\Livewire\Npcs;
@@ -38,6 +39,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/animals/{animal}/edit', Animals\Edit::class)->name('animals.edit');
 });
 
+Route::get('/map', Connections\Map::class)->name('connections.map');
 Route::get('/pcs/{character}', Pcs\Show::class)->name('pcs.show');
 Route::get('/npcs/{npc}', Npcs\Show::class)->name('npcs.show');
 Route::get('/organizations/{organization}', Organizations\Show::class)->name('organizations.show');

@@ -30,6 +30,9 @@
                     <flux:sidebar.item icon="bug-ant" :href="route('animals.index')" :current="request()->routeIs('animals.*')" wire:navigate>
                         {{ __('Animals') }}
                     </flux:sidebar.item>
+                    <flux:sidebar.item icon="share" :href="route('connections.map')" :current="request()->routeIs('connections.*')">
+                        {{ __('Map') }}
+                    </flux:sidebar.item>
                 </flux:sidebar.group>
             </flux:sidebar.nav>
 
