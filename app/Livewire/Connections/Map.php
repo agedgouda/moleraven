@@ -15,8 +15,8 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-#[Layout('layouts.public-map', ['title' => 'Connection Map'])]
-#[Title('Connection Map')]
+#[Layout('layouts.public-map', ['title' => 'Encyclopedia Galactica'])]
+#[Title('Encyclopedia Galactica')]
 class Map extends Component
 {
     /** @return array{nodes: array<int, array{id: string, name: string, type: string, imageUrl: string|null, route: string}>, links: array<int, array{source: string, target: string, relation: string}>} */
