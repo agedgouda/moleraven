@@ -11,6 +11,7 @@ use App\Models\CareerTerm;
 use App\Models\Character;
 use App\Models\CharacterNpc;
 use App\Models\CharacterOrganization;
+use App\Models\DiaryEntry;
 use App\Models\InventoryItem;
 use App\Models\Npc;
 use App\Models\Organization;
@@ -390,6 +391,15 @@ class Edit extends Component
         }
 
         unset($this->allConnections);
+    }
+
+    public function deleteDiaryEntry(int $id): void
+    {
+        $entry = DiaryEntry::findOrFail($id);
+
+        abort_unless($entry->character_id === $this->character->id, 403);
+
+        $entry->delete();
     }
 
     private function availableSkills(): array

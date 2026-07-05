@@ -6,6 +6,7 @@ use App\Models\CareerTerm;
 use App\Models\Character;
 use App\Models\CharacterNpc;
 use App\Models\CharacterOrganization;
+use App\Models\DiaryEntry;
 use App\Models\InventoryItem;
 use App\Models\Npc;
 use App\Models\Organization;
@@ -76,6 +77,15 @@ class Show extends Component
     public function statOptions(): array
     {
         return Mgt2::statOptions();
+    }
+
+    public function deleteDiaryEntry(int $id): void
+    {
+        $entry = DiaryEntry::findOrFail($id);
+
+        abort_unless($entry->character_id === $this->character->id, 403);
+
+        $entry->delete();
     }
 
     public function render(): View

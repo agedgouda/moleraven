@@ -105,19 +105,35 @@
                     @endauth
                 </div>
                 @forelse ($character->diaryEntries as $entry)
-                    <a href="{{ route('home', ['entry_id' => $entry->id]) }}"
-                       class="block px-4 py-3 hover:bg-zinc-100 dark:hover:bg-zinc-700/40 {{ $loop->odd ? 'bg-zinc-200 dark:bg-zinc-800/40' : '' }}">
-                        @if ($entry->entry_date)
-                            <span class="font-mono text-sm text-zinc-500">{{ $entry->entry_date }}</span>
-                        @endif
-                        @if ($entry->entry)
-                            <span class="{{ $entry->entry_date ? 'ml-2' : '' }} text-sm text-zinc-700 dark:text-zinc-300">{{ Str::limit(strip_tags($entry->entry), 80) }}</span>
-                        @endif
-                    </a>
+                    <div class="flex items-center {{ $loop->odd ? 'bg-zinc-200 dark:bg-zinc-800/40' : '' }} hover:bg-zinc-100 dark:hover:bg-zinc-700/40">
+                        <a href="{{ route('home', ['entry_id' => $entry->id]) }}" class="flex-1 px-4 py-3">
+                            @if ($entry->entry_date)
+                                <span class="font-mono text-sm text-zinc-500">{{ $entry->entry_date }}</span>
+                            @endif
+                            @if ($entry->entry)
+                                <span class="{{ $entry->entry_date ? 'ml-2' : '' }} text-sm text-zinc-700 dark:text-zinc-300">{{ Str::limit(strip_tags($entry->entry), 80) }}</span>
+                            @endif
+                        </a>
+                        @auth
+                            @if (auth()->id() === $character->user_id)
+                                <flux:button
+                                    size="xs" icon="trash" variant="ghost"
+                                    class="mr-2 shrink-0 text-red-500"
+                                    x-on:click="$dispatch('confirm-delete', {
+                                        action: 'deleteDiaryEntry',
+                                        params: [{{ $entry->id }}],
+                                        message: 'Delete this diary entry? This cannot be undone.'
+                                    })"
+                                />
+                            @endif
+                        @endauth
+                    </div>
                 @empty
                     <div class="px-4 py-3 text-sm text-zinc-400">No diary entries yet.</div>
                 @endforelse
             </div>
+
+            <x-confirm-delete />
 
             {{-- Notes --}}
             @if ($character->notes)

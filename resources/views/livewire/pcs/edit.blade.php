@@ -163,11 +163,22 @@
                             @endif
                         </div>
                         <flux:button size="xs" icon="pencil" variant="ghost" href="{{ route('diary.edit', $diaryEntry) }}" wire:navigate />
+                        <flux:button
+                            size="xs" icon="trash" variant="ghost"
+                            class="text-red-500"
+                            x-on:click="$dispatch('confirm-delete', {
+                                action: 'deleteDiaryEntry',
+                                params: [{{ $diaryEntry->id }}],
+                                message: 'Delete this diary entry? This cannot be undone.'
+                            })"
+                        />
                     </div>
                 @empty
                     <div class="px-4 py-3 text-sm text-zinc-400">No diary entries yet.</div>
                 @endforelse
             </div>
+
+            <x-confirm-delete />
 
             {{-- Notes --}}
             <div class="rounded-xl border border-zinc-200 p-6 dark:border-zinc-700">
