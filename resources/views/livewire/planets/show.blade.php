@@ -251,6 +251,7 @@
         <x-ego-network
             :center="['name' => $name, 'type' => 'Planet', 'imageUrl' => null, 'route' => route('planets.show', $planet)]"
             :connections="$this->networkConnections"
+            :centerless="true"
             title="§ 7 — Connections"
         />
 

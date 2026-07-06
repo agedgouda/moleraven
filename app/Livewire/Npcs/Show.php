@@ -9,6 +9,8 @@ use App\Models\NpcOrganization;
 use App\Models\NpcSkill;
 use App\Models\Organization;
 use App\Support\Mgt2;
+use App\Support\PlanetImage;
+use App\Support\TravellerMap;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -43,18 +45,41 @@ class Show extends Component
         return $this->npc->skills()->orderBy('name')->get();
     }
 
-    /** @return list<array{name: string, label: string, relation: string, route: string|null, imageUrl: string|null}> */
+    /** @return list<array{name: string, label: string, relation: string, route: string|null, imageUrl: string|null, ringColor: string|null}> */
     #[Computed]
     public function networkConnections(): array
     {
-        /** @var list<array{name: string, label: string, relation: string, route: string|null, imageUrl: string|null}> $result */
+        /** @var list<array{name: string, label: string, relation: string, route: string|null, imageUrl: string|null, ringColor: string|null}> $result */
         $result = $this->connections()->map(fn ($c) => [
             'name' => $c['name'],
             'label' => $c['label'],
             'relation' => $c['relation'],
             'route' => $c['route'],
             'imageUrl' => $c['model']->image_path ? asset('storage/'.$c['model']->image_path) : null,
+            'ringColor' => null,
         ])->values()->toArray();
+
+        if ($planet = $this->npc->lastKnownPlanet) {
+            $wd = TravellerMap::getWorldData($planet->sector, $planet->hex) ?? [];
+            $result[] = [
+                'name' => $planet->name_override ?: ($wd['Name'] ?? ($planet->sector.'/'.$planet->hex)),
+                'label' => 'Planet',
+                'displayLabel' => 'Last known location',
+                'relation' => 'Last known location',
+                'route' => route('planets.show', $planet),
+                'imageUrl' => 'data:image/svg+xml;base64,'.base64_encode(PlanetImage::svg(
+                    $planet->uwp_override ?: ($wd['UWP'] ?? null),
+                    $planet->sector,
+                    $planet->hex,
+                )),
+                'ringColor' => match ($planet->zone_override ?: ($wd['Zone'] ?? '')) {
+                    'R' => '#ef4444',
+                    'A' => '#f59e0b',
+                    default => null,
+                },
+            ];
+            usort($result, fn ($a, $b) => strcmp($a['name'], $b['name']));
+        }
 
         return $result;
     }

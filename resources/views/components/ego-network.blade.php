@@ -1,4 +1,4 @@
-@props(['center', 'connections', 'title' => null])
+@props(['center', 'connections', 'title' => null, 'centerless' => false])
 
 @if (count($connections) > 0)
 @php
@@ -41,6 +41,7 @@
     const CENTER = @js($centerNode);
     const CONNS = @js($connNodes);
     const ID = @js($networkId);
+    const CENTERLESS = @js($centerless);
 
     const MIN_SCALE = 0.2;
     const MAX_SCALE = 3;
@@ -62,13 +63,15 @@
         const el = document.getElementById(ID);
         if (!el) return;
 
+        d3.select(el).selectAll('*').remove();
+
         const W = el.clientWidth, H = el.clientHeight;
         const isDark = document.documentElement.classList.contains('dark');
         const textColor = isDark ? '#e4e4e7' : '#18181b';
         const subColor = isDark ? '#a1a1aa' : '#71717a';
 
-        const nodes = [CENTER, ...CONNS];
-        const links = CONNS.map(c => ({ source: 'center', target: c.id }));
+        const nodes = CENTERLESS ? CONNS.map(d => ({ ...d })) : [CENTER, ...CONNS];
+        const links = CENTERLESS ? [] : CONNS.map(c => ({ source: 'center', target: c.id }));
 
         const svg = d3.select(el).attr('viewBox', `0 0 ${W} ${H}`);
         const slider = document.getElementById(ID + '-slider');
@@ -99,13 +102,15 @@
 
         const root = svg.append('g');
 
-        const linkSel = root.append('g')
-            .selectAll('line')
-            .data(links)
-            .join('line')
-            .attr('stroke', '#a1a1aa')
-            .attr('stroke-width', 2)
-            .attr('opacity', 0.4);
+        const linkSel = links.length > 0
+            ? root.append('g')
+                .selectAll('line')
+                .data(links)
+                .join('line')
+                .attr('stroke', '#a1a1aa')
+                .attr('stroke-width', 2)
+                .attr('opacity', 0.4)
+            : null;
 
         const nodeSel = root.append('g')
             .selectAll('g')
@@ -143,10 +148,18 @@
             .attr('fill', subColor)
             .attr('font-size', 9.5)
             .attr('y', d => (d.isCenter ? 50 : 40) + 31)
-            .text(d => d.label);
+            .text(d => d.displayLabel || d.label);
 
         nodeSel.append('title')
             .text(d => d.isCenter ? d.name : d.name + ' · ' + d.relation);
+
+        // Zone ring (for planet nodes in amber/red zones)
+        nodeSel.filter(d => !!d.ringColor)
+            .append('circle')
+            .attr('r', d => (d.isCenter ? 50 : 40) + 3)
+            .attr('fill', 'none')
+            .attr('stroke', d => d.ringColor)
+            .attr('stroke-width', 4);
 
         let dragging = false;
 
@@ -156,8 +169,8 @@
             .on('click', (event, d) => { if (!dragging) window.location = d.route; });
 
         const sim = d3.forceSimulation(nodes)
-            .force('link', d3.forceLink(links).id(d => d.id).distance(180))
-            .force('charge', d3.forceManyBody().strength(-500))
+            .force('link', links.length > 0 ? d3.forceLink(links).id(d => d.id).distance(180) : null)
+            .force('charge', d3.forceManyBody().strength(CENTERLESS ? -300 : -500))
             .force('center', d3.forceCenter(W / 2, H / 2))
             .force('collide', d3.forceCollide(d => (d.isCenter ? 50 : 40) + 38));
 
@@ -167,9 +180,11 @@
                 d.x = Math.max(r, Math.min(W - r, d.x));
                 d.y = Math.max(r, Math.min(H - r - 35, d.y));
             });
-            linkSel
-                .attr('x1', d => d.source.x).attr('y1', d => d.source.y)
-                .attr('x2', d => d.target.x).attr('y2', d => d.target.y);
+            if (linkSel) {
+                linkSel
+                    .attr('x1', d => d.source.x).attr('y1', d => d.source.y)
+                    .attr('x2', d => d.target.x).attr('y2', d => d.target.y);
+            }
             nodeSel.attr('transform', d => 'translate(' + d.x + ',' + d.y + ')');
         });
 
