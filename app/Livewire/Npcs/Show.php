@@ -23,11 +23,40 @@ class Show extends Component
 {
     public Npc $npc;
 
+    public ?string $notes = null;
+
+    public function mount(): void
+    {
+        $this->notes = $this->npc->notes;
+    }
+
+    public function saveNotes(): void
+    {
+        abort_unless(auth()->check(), 403);
+        $this->npc->update(['notes' => $this->notes]);
+    }
+
     /** @return EloquentCollection<int, NpcSkill> */
     #[Computed]
     public function skills(): EloquentCollection
     {
         return $this->npc->skills()->orderBy('name')->get();
+    }
+
+    /** @return list<array{name: string, label: string, relation: string, route: string|null, imageUrl: string|null}> */
+    #[Computed]
+    public function networkConnections(): array
+    {
+        /** @var list<array{name: string, label: string, relation: string, route: string|null, imageUrl: string|null}> $result */
+        $result = $this->connections()->map(fn ($c) => [
+            'name' => $c['name'],
+            'label' => $c['label'],
+            'relation' => $c['relation'],
+            'route' => $c['route'],
+            'imageUrl' => $c['model']->image_path ? asset('storage/'.$c['model']->image_path) : null,
+        ])->values()->toArray();
+
+        return $result;
     }
 
     /** @return Collection<int, array{model: Character|Organization, name: string, label: string, relation: string, notes: string|null, route: string|null}> */

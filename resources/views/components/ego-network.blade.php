@@ -1,4 +1,4 @@
-@props(['center', 'connections'])
+@props(['center', 'connections', 'title' => null])
 
 @if (count($connections) > 0)
 @php
@@ -9,9 +9,15 @@
 @endphp
 
 <div class="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-700" x-ignore>
-    <div class="px-6 pt-6 pb-2">
-        <flux:heading size="lg">Connections</flux:heading>
-    </div>
+    @if ($title)
+        <div class="border-b border-zinc-200 bg-zinc-50 px-4 py-2 dark:border-zinc-700 dark:bg-zinc-900">
+            <span class="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-500">{{ $title }}</span>
+        </div>
+    @else
+        <div class="px-6 pt-6 pb-2">
+            <flux:heading size="lg">Connections</flux:heading>
+        </div>
+    @endif
     <div style="position: relative; height: 400px;">
         <svg id="{{ $networkId }}" class="h-full w-full"></svg>
 

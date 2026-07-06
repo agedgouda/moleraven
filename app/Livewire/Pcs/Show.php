@@ -26,6 +26,19 @@ class Show extends Component
 {
     public Character $character;
 
+    public ?string $notes = null;
+
+    public function mount(): void
+    {
+        $this->notes = $this->character->notes;
+    }
+
+    public function saveNotes(): void
+    {
+        abort_unless(auth()->id() === $this->character->user_id, 403);
+        $this->character->update(['notes' => $this->notes]);
+    }
+
     /** @return EloquentCollection<int, Skill> */
     #[Computed]
     public function skills(): EloquentCollection
@@ -45,6 +58,22 @@ class Show extends Component
     public function inventoryItems(): EloquentCollection
     {
         return $this->character->inventoryItems()->orderBy('name')->get();
+    }
+
+    /** @return list<array{name: string, label: string, relation: string, route: string, imageUrl: string|null}> */
+    #[Computed]
+    public function networkConnections(): array
+    {
+        /** @var list<array{name: string, label: string, relation: string, route: string, imageUrl: string|null}> $result */
+        $result = $this->connections()->map(fn ($c) => [
+            'name' => $c['name'],
+            'label' => $c['label'],
+            'relation' => $c['relation'],
+            'route' => $c['route'],
+            'imageUrl' => $c['model']->image_path ? asset('storage/'.$c['model']->image_path) : null,
+        ])->values()->toArray();
+
+        return $result;
     }
 
     /** @return Collection<int, array{model: Npc|Organization, name: string, label: string, relation: string, notes: string|null, route: string}> */

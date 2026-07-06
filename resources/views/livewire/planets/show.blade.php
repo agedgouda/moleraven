@@ -238,27 +238,7 @@
         </div>
     @endif
 
-    {{-- Survey Notes --}}
-    <div class="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-700"
-         x-data="{ editing: false }">
-        <div class="flex items-center border-b border-zinc-200 bg-zinc-50 px-4 py-2 dark:border-zinc-700 dark:bg-zinc-900">
-            <span class="flex-1 font-mono text-xs font-semibold uppercase tracking-widest text-zinc-500">§ 7 — Survey Notes</span>
-            @auth
-                <button x-show="!editing" x-on:click="editing = true"
-                    class="text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300">Edit</button>
-                <div x-show="editing" class="flex gap-2">
-                    <flux:button size="xs" variant="primary" wire:click="saveNotes" x-on:click="editing = false">Save</flux:button>
-                    <flux:button size="xs" variant="ghost" x-on:click="editing = false; $wire.set('notes', '{{ addslashes($planet->notes ?? '') }}')">Cancel</flux:button>
-                </div>
-            @endauth
-        </div>
-        <div x-show="!editing" class="px-6 py-4 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap min-h-16">{{ $planet->notes ?: '' }}<span x-show="{{ json_encode(!$planet->notes) }}" class="text-zinc-400 italic">No survey notes recorded.</span></div>
-        <div x-show="editing" class="p-4">
-            <flux:textarea wire:model="notes" rows="6" placeholder="Scout observations, points of interest, hazards, local colour..." />
-        </div>
-    </div>
-
-    {{-- Jump map --}}
+    {{-- Connections + Navigational Chart (side by side) --}}
     @php
         $jumpMapBase = 'https://travellermap.com/api/jumpmap?' . http_build_query([
             'sector' => $planet->sector,
@@ -266,30 +246,47 @@
             'style'  => 'poster',
         ]);
     @endphp
-    <div class="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-700"
-         x-data="{ jump: 1 }">
-        <div class="border-b border-zinc-200 bg-zinc-50 px-4 py-2 dark:border-zinc-700 dark:bg-zinc-900 flex items-center gap-3">
-            <span class="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-500 flex-1">§ 8 — Navigational Chart</span>
-            <div class="flex items-center gap-1">
-                @foreach ([1,2,3,4,5,6] as $j)
-                    <button
-                        x-on:click="jump = {{ $j }}"
-                        x-bind:class="jump === {{ $j }} ? 'bg-red-700 text-white' : 'text-zinc-500 hover:bg-zinc-200 dark:hover:bg-zinc-700'"
-                        class="rounded px-2 py-0.5 font-mono text-xs font-semibold transition-colors"
-                    >J{{ $j }}</button>
-                @endforeach
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {{-- Entity network --}}
+        <x-ego-network
+            :center="['name' => $name, 'type' => 'Planet', 'imageUrl' => null, 'route' => route('planets.show', $planet)]"
+            :connections="$this->networkConnections"
+            title="§ 7 — Connections"
+        />
+
+        {{-- Jump map --}}
+        <div class="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-700"
+             x-data="{ jump: 1 }">
+            <div class="border-b border-zinc-200 bg-zinc-50 px-4 py-2 dark:border-zinc-700 dark:bg-zinc-900 flex items-center gap-3">
+                <span class="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-500 flex-1">§ 8 — Navigational Chart</span>
+                <div class="flex items-center gap-1">
+                    @foreach ([1,2,3,4,5,6] as $j)
+                        <button
+                            x-on:click="jump = {{ $j }}"
+                            x-bind:class="jump === {{ $j }} ? 'bg-red-700 text-white' : 'text-zinc-500 hover:bg-zinc-200 dark:hover:bg-zinc-700'"
+                            class="rounded px-2 py-0.5 font-mono text-xs font-semibold transition-colors"
+                        >J{{ $j }}</button>
+                    @endforeach
+                </div>
+                <a href="{{ $mapUrl }}" target="_blank" rel="noopener" class="text-xs text-blue-500 hover:underline">Open in TravellerMap ↗</a>
             </div>
-            <a href="{{ $mapUrl }}" target="_blank" rel="noopener" class="text-xs text-blue-500 hover:underline">Open in TravellerMap ↗</a>
-        </div>
-        <div class="p-4 flex justify-center">
-            <a href="{{ $mapUrl }}" target="_blank" rel="noopener">
-                <img
-                    x-bind:src="'{{ $jumpMapBase }}&jump=' + jump"
-                    x-bind:alt="'Jump-' + jump + ' map for {{ $name }}'"
-                    class="rounded-lg border border-zinc-200 dark:border-zinc-700 max-w-full"
-                />
-            </a>
+            <div class="flex items-center justify-center p-4" style="height: 400px;">
+                <a href="{{ $mapUrl }}" target="_blank" rel="noopener" class="h-full">
+                    <img
+                        x-bind:src="'{{ $jumpMapBase }}&jump=' + jump"
+                        x-bind:alt="'Jump-' + jump + ' map for {{ $name }}'"
+                        class="h-full w-full rounded-lg border border-zinc-200 object-contain dark:border-zinc-700"
+                    />
+                </a>
+            </div>
         </div>
     </div>
+
+    <x-editable-notes
+        :content="$planet->notes"
+        :can-edit="auth()->check()"
+        title="§ 9 — Survey Notes"
+        placeholder="Scout observations, points of interest, hazards, local color..."
+    />
 
 </div>

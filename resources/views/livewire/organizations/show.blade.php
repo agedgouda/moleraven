@@ -1,4 +1,10 @@
-<x-entity-show :name="$organization->name" :image-path="$organization->image_path" :image-alt="$organization->name">
+<x-entity-show
+    :name="$organization->name"
+    :image-path="$organization->image_path"
+    :image-alt="$organization->name"
+    header-label="Organization Dossier"
+    :edit-route="auth()->check() ? route('organizations.edit', $organization) : null"
+>
     <x-slot name="identity">
         <div class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
             @if ($organization->type)
@@ -16,25 +22,24 @@
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div class="space-y-6 lg:col-span-2">
 
-            @php
-                $networkConns = $this->connections->map(fn($c) => ['name' => $c['name'], 'label' => $c['label'], 'relation' => $c['relation'], 'route' => $c['route'], 'imageUrl' => $c['model']?->image_path ? asset('storage/' . $c['model']->image_path) : null])->values()->toArray();
-            @endphp
-            <x-ego-network :center="['name' => $organization->name, 'type' => 'Org', 'imageUrl' => $organization->image_path ? asset('storage/' . $organization->image_path) : null]" :connections="$networkConns" />
+            <x-ego-network
+                :center="['name' => $organization->name, 'type' => 'Org', 'imageUrl' => $organization->image_path ? asset('storage/' . $organization->image_path) : null]"
+                :connections="$this->networkConnections"
+                title="Connections"
+            />
 
-            {{-- Notes --}}
-            @if ($organization->notes)
-                <div class="rounded-xl border border-zinc-200 p-6 dark:border-zinc-700">
-                    <flux:heading size="lg" class="mb-3">Notes</flux:heading>
-                    <p class="text-sm text-zinc-700 dark:text-zinc-300">{{ $organization->notes }}</p>
-                </div>
-            @endif
+            <x-editable-notes
+                :content="$organization->notes"
+                :can-edit="auth()->check()"
+                placeholder="Purpose, history, known operations..."
+            />
         </div>
 
         {{-- Right column: Summary --}}
         <div class="space-y-4">
             <div class="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-700">
-                <div class="px-6 pt-6 pb-4">
-                    <flux:heading size="lg">Summary</flux:heading>
+                <div class="border-b border-zinc-200 bg-zinc-50 px-4 py-2 dark:border-zinc-700 dark:bg-zinc-900">
+                    <span class="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-500">Summary</span>
                 </div>
                 <div class="flex items-center gap-3 px-6 py-2 bg-zinc-200 dark:bg-zinc-800/40">
                     <span class="flex-1 text-sm text-zinc-700 dark:text-zinc-300">Characters</span>

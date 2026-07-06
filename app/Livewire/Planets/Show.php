@@ -3,6 +3,9 @@
 namespace App\Livewire\Planets;
 
 use App\Models\Animal;
+use App\Models\Character;
+use App\Models\Npc;
+use App\Models\Organization;
 use App\Models\Planet;
 use App\Support\TravellerMap;
 use Flux\Flux;
@@ -156,6 +159,46 @@ class Show extends Component
                 ];
             }
         }
+
+        return $result;
+    }
+
+    /** @return list<array{name: string, label: string, relation: string, route: string, imageUrl: string|null}> */
+    #[Computed]
+    public function networkConnections(): array
+    {
+        $characters = Character::where('last_known_planet_id', $this->planet->id)
+            ->get()
+            ->map(fn (Character $c) => [
+                'name' => $c->name,
+                'label' => 'PC',
+                'relation' => 'Last known location',
+                'route' => route('pcs.show', $c),
+                'imageUrl' => $c->image_path ? asset('storage/'.$c->image_path) : null,
+            ]);
+
+        $npcs = Npc::where('last_known_planet_id', $this->planet->id)
+            ->get()
+            ->map(fn (Npc $n) => [
+                'name' => $n->name,
+                'label' => 'NPC',
+                'relation' => 'Last known location',
+                'route' => route('npcs.show', $n),
+                'imageUrl' => $n->image_path ? asset('storage/'.$n->image_path) : null,
+            ]);
+
+        $orgs = Organization::where('base_of_operations_planet_id', $this->planet->id)
+            ->get()
+            ->map(fn (Organization $o) => [
+                'name' => $o->name,
+                'label' => 'Organization',
+                'relation' => 'Base of operations',
+                'route' => route('organizations.show', $o),
+                'imageUrl' => $o->image_path ? asset('storage/'.$o->image_path) : null,
+            ]);
+
+        /** @var list<array{name: string, label: string, relation: string, route: string, imageUrl: string|null}> $result */
+        $result = $characters->concat($npcs)->concat($orgs)->sortBy('name')->values()->toArray();
 
         return $result;
     }

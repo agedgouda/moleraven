@@ -21,6 +21,35 @@ class Show extends Component
 {
     public Organization $organization;
 
+    public ?string $notes = null;
+
+    public function mount(): void
+    {
+        $this->notes = $this->organization->notes;
+    }
+
+    public function saveNotes(): void
+    {
+        abort_unless(auth()->check(), 403);
+        $this->organization->update(['notes' => $this->notes]);
+    }
+
+    /** @return list<array{name: string, label: string, relation: string, route: string|null, imageUrl: string|null}> */
+    #[Computed]
+    public function networkConnections(): array
+    {
+        /** @var list<array{name: string, label: string, relation: string, route: string|null, imageUrl: string|null}> $result */
+        $result = $this->connections()->map(fn ($c) => [
+            'name' => $c['name'],
+            'label' => $c['label'],
+            'relation' => $c['relation'],
+            'route' => $c['route'],
+            'imageUrl' => $c['model']->image_path ? asset('storage/'.$c['model']->image_path) : null,
+        ])->values()->toArray();
+
+        return $result;
+    }
+
     /** @return Collection<int, array{model: Character|Npc|Organization, name: string, label: string, relation: string, notes: string|null, route: string|null}> */
     #[Computed]
     public function connections(): Collection

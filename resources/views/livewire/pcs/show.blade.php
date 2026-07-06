@@ -1,4 +1,11 @@
-<x-entity-show :name="$character->name" :upp="$character->uppString()" :image-path="$character->image_path" :image-alt="$character->name">
+<x-entity-show
+    :name="$character->name"
+    :upp="$character->uppString()"
+    :image-path="$character->image_path"
+    :image-alt="$character->name"
+    header-label="Personnel File"
+    :edit-route="auth()->check() && auth()->id() === $character->user_id ? route('pcs.edit', $character) : null"
+>
     <x-slot name="identity">
         <div class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
             @if ($character->lastKnownPlanet)
@@ -24,10 +31,11 @@
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div class="space-y-6 lg:col-span-2">
 
-            @php
-                $networkConns = $this->connections->map(fn($c) => ['name' => $c['name'], 'label' => $c['label'], 'relation' => $c['relation'], 'route' => $c['route'], 'imageUrl' => $c['model']?->image_path ? asset('storage/' . $c['model']->image_path) : null])->values()->toArray();
-            @endphp
-            <x-ego-network :center="['name' => $character->name, 'type' => 'PC', 'imageUrl' => $character->image_path ? asset('storage/' . $character->image_path) : null]" :connections="$networkConns" />
+            <x-ego-network
+                :center="['name' => $character->name, 'type' => 'PC', 'imageUrl' => $character->image_path ? asset('storage/' . $character->image_path) : null]"
+                :connections="$this->networkConnections"
+                title="Connections"
+            />
 
 
             {{-- Background / Inventory tabs --}}
@@ -96,11 +104,11 @@
 
             {{-- Diary --}}
             <div class="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-700">
-                <div class="flex items-center border-b border-zinc-200 px-4 py-3 dark:border-zinc-700">
-                    <flux:heading size="lg">Diary</flux:heading>
+                <div class="flex items-center border-b border-zinc-200 bg-zinc-50 px-4 py-2 dark:border-zinc-700 dark:bg-zinc-900">
+                    <span class="flex-1 font-mono text-xs font-semibold uppercase tracking-widest text-zinc-500">Diary</span>
                     @auth
                         @if (auth()->id() === $character->user_id)
-                            <flux:button href="{{ route('diary.create', $character) }}" icon="plus" variant="ghost" size="sm" class="ml-auto" wire:navigate />
+                            <flux:button href="{{ route('diary.create', $character) }}" icon="plus" variant="ghost" size="xs" wire:navigate />
                         @endif
                     @endauth
                 </div>
@@ -135,49 +143,17 @@
 
             <x-confirm-delete />
 
-            {{-- Notes --}}
-            @if ($character->notes)
-                <div class="rounded-xl border border-zinc-200 p-6 dark:border-zinc-700">
-                    <flux:heading size="lg" class="mb-3">Notes</flux:heading>
-                    <p class="text-sm text-zinc-700 dark:text-zinc-300">{{ $character->notes }}</p>
-                </div>
-            @endif
+            <x-editable-notes
+                :content="$character->notes"
+                :can-edit="auth()->check() && auth()->id() === $character->user_id"
+                placeholder="Background, motivations, secrets..."
+            />
         </div>
 
         {{-- Right column: UPP + Skills --}}
         <div class="space-y-4">
-            <div class="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-700">
-                <div class="px-6 pt-6 pb-4">
-                    <flux:heading size="lg">UPP</flux:heading>
-                </div>
-                @foreach([['strength','Strength'],['dexterity','Dexterity'],['endurance','Endurance'],['intelligence','Intelligence'],['education','Education'],['social_standing','Social Standing']] as [$field, $label])
-                    @php $val = $character->$field; $dm = \App\Support\Mgt2::dm($val); @endphp
-                    <div class="flex items-center gap-3 px-6 py-2 {{ $loop->odd ? 'bg-zinc-200 dark:bg-zinc-800/40' : '' }}">
-                        <span class="flex-1 text-sm text-zinc-700 dark:text-zinc-300">{{ $label }}</span>
-                        <span class="w-8 text-right font-mono text-sm font-semibold text-zinc-800 dark:text-zinc-200">{{ \App\Support\Mgt2::uppHex($val) }}</span>
-                        <span class="w-12 shrink-0 text-right text-xs {{ $dm > 0 ? 'text-green-600' : ($dm < 0 ? 'text-red-500' : 'text-zinc-400') }}">
-                            DM {{ $dm >= 0 ? '+'.$dm : $dm }}
-                        </span>
-                    </div>
-                @endforeach
-                <div class="pb-2"></div>
-            </div>
-
-            @if ($this->skills->isNotEmpty())
-                <div class="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-700">
-                    <div class="px-6 pt-6 pb-4">
-                        <flux:heading size="lg">Skills</flux:heading>
-                    </div>
-                    <div class="pb-2">
-                        @foreach ($this->skills as $skill)
-                            <div class="flex items-center justify-between px-6 py-2 {{ $loop->odd ? 'bg-zinc-200 dark:bg-zinc-800/40' : '' }}">
-                                <span class="text-sm text-zinc-800 dark:text-zinc-200">{{ $skill->name }}</span>
-                                <span class="font-mono text-sm font-semibold text-blue-600 dark:text-blue-400">{{ $skill->level }}</span>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
+            <x-upp-card :model="$character" />
+            <x-skills-card :skills="$this->skills" />
         </div>
     </div>
 </x-entity-show>
