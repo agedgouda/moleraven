@@ -4,7 +4,6 @@
 @endphp
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
 <script>
 (function () {
     const COLORS = @js($colors);
@@ -14,12 +13,22 @@
     const MIN_SCALE = 0.1;
     const MAX_SCALE = 4;
 
+    function loadD3(callback) {
+        if (typeof d3 !== 'undefined') { callback(); return; }
+        const existing = document.querySelector('script[src*="d3@7"]');
+        if (existing) { existing.addEventListener('load', callback); return; }
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js';
+        s.onload = callback;
+        document.head.appendChild(s);
+    }
+
     function colorFor(type) { return COLORS[type] ?? '#a1a1aa'; }
     function trunc(s, n) { return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 
     function init() {
         const el = document.getElementById('connection-map');
-        if (!el || typeof d3 === 'undefined') return;
+        if (!el) return;
 
         d3.select(el).selectAll('*').remove();
 
@@ -167,14 +176,14 @@
     if (!window.__mapListenerAdded) {
         window.__mapListenerAdded = true;
         document.addEventListener('livewire:navigated', () => {
-            if (document.getElementById('connection-map')) init();
+            if (document.getElementById('connection-map')) loadD3(init);
         });
     }
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
+        document.addEventListener('DOMContentLoaded', () => loadD3(init));
     } else {
-        init();
+        loadD3(init);
     }
 })();
 </script>

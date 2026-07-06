@@ -35,10 +35,6 @@
     </div>
 </div>
 
-@once
-    <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
-@endonce
-
 <script>
 (function () {
     const COLORS = @js($colors);
@@ -49,12 +45,22 @@
     const MIN_SCALE = 0.2;
     const MAX_SCALE = 3;
 
+    function loadD3(callback) {
+        if (typeof d3 !== 'undefined') { callback(); return; }
+        const existing = document.querySelector('script[src*="d3@7"]');
+        if (existing) { existing.addEventListener('load', callback); return; }
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js';
+        s.onload = callback;
+        document.head.appendChild(s);
+    }
+
     function colorFor(label) { return COLORS[label] ?? '#a1a1aa'; }
     function trunc(s, n) { return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 
     function init() {
         const el = document.getElementById(ID);
-        if (!el || typeof d3 === 'undefined') return;
+        if (!el) return;
 
         const W = el.clientWidth, H = el.clientHeight;
         const isDark = document.documentElement.classList.contains('dark');
@@ -183,10 +189,22 @@
             }));
     }
 
-    if (typeof d3 !== 'undefined') {
-        init();
+    function tryInit() {
+        loadD3(() => requestAnimationFrame(init));
+    }
+
+    document.addEventListener('livewire:navigated', function handler() {
+        if (document.getElementById(ID)) {
+            tryInit();
+        } else {
+            document.removeEventListener('livewire:navigated', handler);
+        }
+    });
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', tryInit);
     } else {
-        document.addEventListener('DOMContentLoaded', init);
+        tryInit();
     }
 })();
 </script>
