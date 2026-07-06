@@ -7,7 +7,8 @@
         <flux:header class="shrink-0 border-b border-zinc-200 bg-zinc-50 pl-6! pr-6! dark:border-zinc-700 dark:bg-zinc-900">
             <x-app-logo href="{{ route('home') }}" wire:navigate />
             <flux:navbar class="ml-4">
-                <flux:navbar.item href="{{ route('connections.map') }}" :current="true" wire:navigate>Encyclopedia Galactica</flux:navbar.item>
+                <flux:navbar.item href="{{ route('connections.map') }}" :current="request()->routeIs('connections.map')" wire:navigate>Encyclopedia Galactica</flux:navbar.item>
+                <flux:navbar.item href="{{ route('planets.catalog') }}" :current="request()->routeIs('planets.catalog')" wire:navigate>Stellar Catalog</flux:navbar.item>
             </flux:navbar>
             <flux:spacer />
             @auth

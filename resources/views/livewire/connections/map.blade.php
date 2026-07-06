@@ -185,7 +185,7 @@
 
     {{-- Filter panel (left) --}}
     <div id="map-filters" class="fixed left-4 z-50 space-y-0.5 rounded-xl border border-zinc-200 bg-white/90 p-2 shadow-sm backdrop-blur dark:border-zinc-700 dark:bg-zinc-900/90" style="top: 80px;">
-        @foreach($colors as $type => $color)
+        @foreach(collect($colors)->except(['Animal', 'Planet']) as $type => $color)
             <button
                 data-filter-type="{{ $type }}"
                 class="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-sm text-zinc-700 transition-opacity hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"

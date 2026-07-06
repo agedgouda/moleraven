@@ -26,7 +26,7 @@
                     @foreach ($planets as $planet)
                         <tr class="{{ $loop->odd ? 'bg-zinc-200 dark:bg-zinc-800/40' : '' }} hover:bg-zinc-100 dark:hover:bg-zinc-700/40">
                             <td class="px-4 py-3">
-                                <a href="{{ route('planets.edit', $planet) }}" class="flex items-center gap-2 font-semibold text-zinc-900 hover:text-blue-600 dark:text-white dark:hover:text-blue-400" wire:navigate>
+                                <a href="{{ route('planets.show', $planet) }}" class="flex items-center gap-2 font-semibold text-zinc-900 hover:text-blue-600 dark:text-white dark:hover:text-blue-400" wire:navigate>
                                     <x-planet-icon :planet="$planet" class="h-7 w-7 shrink-0" />
                                     {{ $planet->display_label }}
                                 </a>

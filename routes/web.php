@@ -40,9 +40,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 Route::get('/map', Connections\Map::class)->name('connections.map');
+Route::get('/catalog', Planets\Catalog::class)->name('planets.catalog');
 Route::get('/pcs/{character}', Pcs\Show::class)->name('pcs.show');
 Route::get('/npcs/{npc}', Npcs\Show::class)->name('npcs.show');
 Route::get('/organizations/{organization}', Organizations\Show::class)->name('organizations.show');
 Route::get('/animals/{animal}', Animals\Show::class)->name('animals.show');
+Route::get('/planets/{planet}', Planets\Show::class)->name('planets.show');
 
 require __DIR__.'/settings.php';
