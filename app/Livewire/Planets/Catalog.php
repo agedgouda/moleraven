@@ -22,7 +22,7 @@ class Catalog extends Component
     #[Url]
     public string $sort = 'sector';
 
-    /** @return Collection<int, array{planet: Planet, name: string, uwp: string, sector: string, zone: string}> */
+    /** @return Collection<int, array{planet: Planet, name: string, uwp: string, sector: string, zone: 'Amber'|'Green'|'Red'}> */
     #[Computed]
     public function planets(): Collection
     {

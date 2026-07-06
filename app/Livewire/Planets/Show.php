@@ -63,12 +63,12 @@ class Show extends Component
         }
 
         $starport = $raw[0];
-        $size = hexdec($raw[1]);
-        $atmo = hexdec($raw[2]);
-        $hydro = hexdec($raw[3]);
-        $pop = hexdec($raw[4]);
-        $gov = hexdec($raw[5]);
-        $law = hexdec($raw[6]);
+        $size = (int) hexdec($raw[1]);
+        $atmo = (int) hexdec($raw[2]);
+        $hydro = (int) hexdec($raw[3]);
+        $pop = (int) hexdec($raw[4]);
+        $gov = (int) hexdec($raw[5]);
+        $law = (int) hexdec($raw[6]);
         $tech = strlen($raw) > 8 ? (int) hexdec($raw[8]) : 0;
 
         return [
@@ -177,7 +177,7 @@ class Show extends Component
         }
 
         $result = [];
-        $tokens = preg_split('/\s+/', trim($raw));
+        $tokens = preg_split('/\s+/', trim($raw)) ?: [];
         $i = 0;
         $count = count($tokens);
 

@@ -1,8 +1,4 @@
-<div class="mx-auto max-w-5xl px-6 py-8 space-y-6">
-
-    <div class="flex items-center justify-between">
-        <flux:heading size="xl">Stellar Catalog</flux:heading>
-    </div>
+<div class="px-6 py-8 space-y-6">
 
     <div class="flex gap-3">
         <div class="flex-1">
@@ -26,7 +22,13 @@
                     <div class="border-b border-zinc-200 bg-zinc-50 px-4 py-2 dark:border-zinc-700 dark:bg-zinc-900">
                         <span class="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-500">{{ $sector }}</span>
                     </div>
-                    <table class="w-full text-sm">
+                    <table class="w-full table-fixed text-sm">
+                        <colgroup>
+                            <col>
+                            <col style="width: 5rem">
+                            <col style="width: 9rem">
+                            <col style="width: 5rem">
+                        </colgroup>
                         <tbody class="divide-y divide-zinc-100 dark:divide-zinc-700">
                             @foreach ($rows as $row)
                                 <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/30">
@@ -41,8 +43,8 @@
                                             {{ $row['name'] }}
                                         </a>
                                     </td>
-                                    <td class="w-20 px-4 py-3 text-right font-mono text-xs text-zinc-400">{{ $row['planet']->hex }}</td>
-                                    <td class="w-32 px-4 py-3 text-right font-mono text-sm text-zinc-600 dark:text-zinc-400">{{ $row['uwp'] ?: '—' }}</td>
+                                    <td class="px-4 py-3 text-right font-mono text-xs text-zinc-400">{{ $row['planet']->hex }}</td>
+                                    <td class="px-4 py-3 text-right font-mono text-sm text-zinc-600 dark:text-zinc-400">{{ $row['uwp'] ?: '—' }}</td>
                                     @if ($row['zone'] !== 'Green')
                                         <td class="px-4 py-3">
                                             <span class="rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-widest {{ $row['zone'] === 'Red' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400' }}">
@@ -60,13 +62,20 @@
             @endforeach
         @else
             <div class="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-700">
-                <table class="w-full text-sm">
+                <table class="w-full table-fixed text-sm">
+                    <colgroup>
+                        <col>
+                        <col style="width: 10rem">
+                        <col style="width: 5rem">
+                        <col style="width: 9rem">
+                        <col style="width: 5rem">
+                    </colgroup>
                     <thead class="bg-zinc-50 dark:bg-zinc-800/50">
                         <tr>
                             <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-zinc-500">Name</th>
                             <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-zinc-500">Sector</th>
-                            <th class="w-20 px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-zinc-500">Hex</th>
-                            <th class="w-32 px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-zinc-500">UWP</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-zinc-500">Hex</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-zinc-500">UWP</th>
                             <th class="px-4 py-3"></th>
                         </tr>
                     </thead>
@@ -85,8 +94,8 @@
                                     </a>
                                 </td>
                                 <td class="px-4 py-3 text-zinc-500 dark:text-zinc-400">{{ $row['sector'] }}</td>
-                                <td class="w-20 px-4 py-3 text-right font-mono text-xs text-zinc-400">{{ $row['planet']->hex }}</td>
-                                <td class="w-32 px-4 py-3 text-right font-mono text-sm text-zinc-600 dark:text-zinc-400">{{ $row['uwp'] ?: '—' }}</td>
+                                <td class="px-4 py-3 text-right font-mono text-xs text-zinc-400">{{ $row['planet']->hex }}</td>
+                                <td class="px-4 py-3 text-right font-mono text-sm text-zinc-600 dark:text-zinc-400">{{ $row['uwp'] ?: '—' }}</td>
                                 <td class="px-4 py-3">
                                     @if ($row['zone'] !== 'Green')
                                         <span class="rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-widest {{ $row['zone'] === 'Red' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400' }}">

@@ -13,7 +13,7 @@
     $name   = $wd['Name'] ?? ($planet->sector . ' / ' . $planet->hex);
 @endphp
 
-<div class="mx-auto max-w-5xl space-y-6 px-6 py-8">
+<div class="px-6 py-8 space-y-6">
 
     {{-- Header --}}
     <div class="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-700">
