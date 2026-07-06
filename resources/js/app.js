@@ -1,3 +1,7 @@
+import './ego-network.js'
+import './connection-map.js'
+import './image-cropper.js'
+
 import { Editor } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
 
