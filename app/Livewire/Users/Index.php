@@ -14,6 +14,11 @@ class Index extends Component
 {
     public string $search = '';
 
+    public function mount(): void
+    {
+        abort_unless(auth()->user()->is_judge, 403);
+    }
+
     public function toggleJudge(int $userId): void
     {
         $user = User::findOrFail($userId);

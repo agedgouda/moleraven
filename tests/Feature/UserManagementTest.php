@@ -7,8 +7,20 @@ use Livewire\Livewire;
 use function Pest\Laravel\actingAs;
 
 beforeEach(function () {
-    $this->user = User::factory()->create();
+    $this->user = User::factory()->judge()->create();
     actingAs($this->user);
+});
+
+describe('access control', function () {
+    it('allows judges to view the user list', function () {
+        Livewire::test(ListUsers::class)->assertSuccessful();
+    });
+
+    it('forbids non-judges from viewing the user list', function () {
+        actingAs(User::factory()->create());
+
+        Livewire::test(ListUsers::class)->assertForbidden();
+    });
 });
 
 describe('user list', function () {
