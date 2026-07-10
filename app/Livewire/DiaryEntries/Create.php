@@ -4,6 +4,7 @@ namespace App\Livewire\DiaryEntries;
 
 use App\Models\Character;
 use App\Models\DiaryEntry;
+use App\Support\Mgt2;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -14,7 +15,7 @@ use Livewire\Component;
 #[Title('New Diary Entry')]
 class Create extends Component
 {
-    public Character $character;
+    public ?Character $character = null;
 
     public string $entryDate = '';
 
@@ -23,13 +24,15 @@ class Create extends Component
     #[Url(as: 'return_to')]
     public string $returnTo = '';
 
-    public function mount(Character $character): void
+    public function mount(?Character $character = null): void
     {
         $this->character = $character;
-        $last = $character->diaryEntries()->orderByDesc('entry_date')->orderByDesc('created_at')->first();
-        $this->entryDate = $last->entry_date ?? '1105-001';
+
+        $highestDate = DiaryEntry::max('entry_date');
+        $this->entryDate = Mgt2::nextImperialDate($highestDate);
+
         if ($this->returnTo === '') {
-            $this->returnTo = url()->previous(route('pcs.edit', $character));
+            $this->returnTo = url()->previous($character ? route('pcs.edit', $character) : route('party'));
         }
     }
 
@@ -57,7 +60,7 @@ class Create extends Component
         ]);
 
         $diaryEntry = DiaryEntry::create([
-            'character_id' => $this->character->id,
+            'character_id' => $this->character?->id,
             'entry_date' => $this->entryDate ?: null,
             'entry' => $this->entry ?: null,
         ]);
@@ -67,7 +70,8 @@ class Create extends Component
         $diaryEntry->animals()->sync($this->animalIds);
         $diaryEntry->planets()->sync($this->planetIds);
 
-        $this->redirect($this->returnTo ?: route('pcs.edit', $this->character), navigate: true);
+        $default = $this->character ? route('pcs.edit', $this->character) : route('party');
+        $this->redirect($this->returnTo ?: $default, navigate: true);
     }
 
     public function render(): View

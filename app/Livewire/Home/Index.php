@@ -6,6 +6,7 @@ use App\Models\Animal;
 use App\Models\DiaryEntry;
 use App\Models\Npc;
 use App\Models\Organization;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
@@ -67,17 +68,26 @@ class Index extends Component
         unset($this->contacts);
     }
 
+    /** @return Builder<DiaryEntry> */
+    private function visibleEntries(): Builder
+    {
+        return DiaryEntry::query()->where(fn ($q) => $q
+            ->whereNull('character_id')
+            ->orWhereHas('character', fn ($q2) => $q2->where('status', 'active'))
+        );
+    }
+
     #[Computed]
     public function latestEntry(): ?DiaryEntry
     {
         if ($this->entryId !== null) {
-            return DiaryEntry::with(['character', 'npcs', 'organizations', 'animals', 'planets'])
-                ->whereHas('character', fn ($q) => $q->where('status', 'active'))
+            return $this->visibleEntries()
+                ->with(['character', 'npcs', 'organizations', 'animals', 'planets'])
                 ->find($this->entryId);
         }
 
-        return DiaryEntry::with(['character', 'npcs', 'organizations', 'animals', 'planets'])
-            ->whereHas('character', fn ($q) => $q->where('status', 'active'))
+        return $this->visibleEntries()
+            ->with(['character', 'npcs', 'organizations', 'animals', 'planets'])
             ->orderByDesc('entry_date')
             ->orderByDesc('created_at')
             ->skip($this->offset)
@@ -87,7 +97,7 @@ class Index extends Component
     #[Computed]
     public function totalEntries(): int
     {
-        return DiaryEntry::whereHas('character', fn ($q) => $q->where('status', 'active'))->count();
+        return $this->visibleEntries()->count();
     }
 
     /** @return Collection<int, array{model: Npc|Organization|Animal, name: string, type: string, route: string}> */

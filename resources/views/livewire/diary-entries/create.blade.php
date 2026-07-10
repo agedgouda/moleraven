@@ -1,6 +1,8 @@
 <div class="flex h-full w-full flex-1 flex-col gap-6 p-6">
+    @php $backRoute = $returnTo ?: ($character ? route('pcs.edit', $character) : route('party')); @endphp
+
     <div class="flex items-center gap-3">
-        <flux:button href="{{ $returnTo ?: route('pcs.edit', $character) }}" icon="arrow-left" variant="ghost" size="sm" wire:navigate />
+        <flux:button href="{{ $backRoute }}" icon="arrow-left" variant="ghost" size="sm" wire:navigate />
         <span class="text-2xl font-semibold text-zinc-800 dark:text-white">New Diary Entry</span>
     </div>
 
@@ -8,8 +10,13 @@
         {{-- Left column: date + entry --}}
         <div class="space-y-6 xl:col-span-2">
             <div class="flex items-center gap-3">
-                <x-entity-icon :model="$character" class="h-8 w-8 shrink-0 rounded-full" />
-                <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300">{{ $character->name }}</span>
+                @if ($character)
+                    <x-entity-icon :model="$character" class="h-8 w-8 shrink-0 rounded-full" />
+                    <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300">{{ $character->name }}</span>
+                @else
+                    <flux:icon.book-open class="h-6 w-6 shrink-0 text-zinc-500" />
+                    <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Home Office Entry</span>
+                @endif
                 <div class="ml-auto w-32"><flux:input wire:model="entryDate" placeholder="1105-001" /></div>
             </div>
             <flux:error name="entryDate" />
@@ -45,13 +52,13 @@
 
             <div class="flex gap-3">
                 <flux:button @click="$wire.entry = window._tiptapEditors['entry']?.getHTML() ?? null; $wire.save()" variant="primary">Save Entry</flux:button>
-                <flux:button href="{{ $returnTo ?: route('pcs.edit', $character) }}" variant="ghost" wire:navigate>Cancel</flux:button>
+                <flux:button href="{{ $backRoute }}" variant="ghost" wire:navigate>Cancel</flux:button>
             </div>
         </div>
 
         {{-- Right column: encountered entities --}}
         <div class="space-y-6">
-            <livewire:components.entity-picker label="Planets" type="planet" wire:model="planetIds" :default-id="$character->last_known_planet_id" />
+            <livewire:components.entity-picker label="Planets" type="planet" wire:model="planetIds" :default-id="$character?->last_known_planet_id" />
             <livewire:components.entity-picker label="NPCs" type="npc" wire:model="npcIds" />
             <livewire:components.entity-picker label="Organizations" type="organization" wire:model="organizationIds" />
             <livewire:components.entity-picker label="Animals" type="animal" wire:model="animalIds" />

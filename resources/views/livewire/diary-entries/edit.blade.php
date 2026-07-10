@@ -8,8 +8,13 @@
         {{-- Left column: date + entry --}}
         <div class="space-y-6 xl:col-span-2">
             <div class="flex items-center gap-3">
-                <x-entity-icon :model="$diaryEntry->character" class="h-8 w-8 shrink-0 rounded-full" />
-                <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300">{{ $diaryEntry->character->name }}</span>
+                @if ($diaryEntry->character)
+                    <x-entity-icon :model="$diaryEntry->character" class="h-8 w-8 shrink-0 rounded-full" />
+                    <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300">{{ $diaryEntry->character->name }}</span>
+                @else
+                    <flux:icon.book-open class="h-6 w-6 shrink-0 text-zinc-500" />
+                    <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Home Office Entry</span>
+                @endif
                 <flux:input wire:model="entryDate" placeholder="e.g. 1105-001" class="ml-auto max-w-xs" />
             </div>
             <flux:error name="entryDate" />
@@ -51,7 +56,7 @@
 
         {{-- Right column: encountered entities --}}
         <div class="space-y-6">
-            <livewire:components.entity-picker label="Planets" type="planet" wire:model="planetIds" :default-id="$diaryEntry->character->last_known_planet_id" />
+            <livewire:components.entity-picker label="Planets" type="planet" wire:model="planetIds" :default-id="$diaryEntry->character?->last_known_planet_id" />
             <livewire:components.entity-picker label="NPCs" type="npc" wire:model="npcIds" />
             <livewire:components.entity-picker label="Organizations" type="organization" wire:model="organizationIds" />
             <livewire:components.entity-picker label="Animals" type="animal" wire:model="animalIds" />

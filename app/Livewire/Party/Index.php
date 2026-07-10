@@ -52,7 +52,10 @@ class Index extends Component
             ->get();
 
         $diaryEntries = DiaryEntry::with('character')
-            ->whereHas('character', fn ($q) => $q->where('status', 'active'))
+            ->where(fn ($q) => $q
+                ->whereNull('character_id')
+                ->orWhereHas('character', fn ($q2) => $q2->where('status', 'active'))
+            )
             ->orderByDesc('entry_date')
             ->orderByDesc('created_at')
             ->get();

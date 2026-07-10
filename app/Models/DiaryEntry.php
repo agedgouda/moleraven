@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
  * @property int $id
- * @property int $character_id
+ * @property int|null $character_id
  * @property string|null $entry_date
  * @property string|null $entry
  */

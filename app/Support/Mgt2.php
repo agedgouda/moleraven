@@ -67,4 +67,25 @@ class Mgt2
             ->mapWithKeys(fn (int $v) => [$v => strtoupper(dechex($v))])
             ->all();
     }
+
+    /**
+     * Given an imperial date string like "1105-001", returns the following day.
+     * Falls back to "1105-001" if no date is given or it doesn't match the expected format.
+     */
+    public static function nextImperialDate(?string $date): string
+    {
+        if ($date === null || ! preg_match('/^(\d+)-(\d{3})$/', $date, $matches)) {
+            return '1105-001';
+        }
+
+        $year = (int) $matches[1];
+        $day = (int) $matches[2] + 1;
+
+        if ($day > 365) {
+            $day = 1;
+            $year++;
+        }
+
+        return sprintf('%d-%03d', $year, $day);
+    }
 }

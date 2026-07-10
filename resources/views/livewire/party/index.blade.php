@@ -1,6 +1,9 @@
 <div class="flex h-full w-full flex-1 flex-col gap-6 p-6">
     <div class="flex items-center justify-between">
         <flux:heading size="xl">Party</flux:heading>
+        @if (auth()->user()->is_judge)
+            <flux:button href="{{ route('diary.create.judge') }}" size="sm" variant="ghost" icon="book-open" wire:navigate>New Diary Entry</flux:button>
+        @endif
     </div>
 
     <div class="max-w-sm">
@@ -55,7 +58,7 @@
                 <a href="{{ route('diary.edit', $entry) }}" wire:navigate
                    class="flex items-center gap-3 px-4 py-3 {{ $loop->odd ? 'bg-zinc-200 dark:bg-zinc-800/40' : '' }} hover:bg-zinc-100 dark:hover:bg-zinc-700/40">
                     <x-entity-icon :model="$entry->character" class="h-7 w-7 shrink-0" />
-                    <span class="w-28 shrink-0 text-sm font-medium text-zinc-700 dark:text-zinc-300">{{ $entry->character->name }}</span>
+                    <span class="w-28 shrink-0 text-sm font-medium text-zinc-700 dark:text-zinc-300">{{ $entry->character->name ?? 'Home Office' }}</span>
                     @if ($entry->entry_date)
                         <span class="w-20 shrink-0 font-mono text-sm text-zinc-500">{{ $entry->entry_date }}</span>
                     @endif

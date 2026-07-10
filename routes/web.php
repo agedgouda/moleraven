@@ -9,6 +9,7 @@ use App\Livewire\Organizations;
 use App\Livewire\Party;
 use App\Livewire\Pcs;
 use App\Livewire\Planets;
+use App\Livewire\Users;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', Home\Index::class)->name('home');
@@ -20,6 +21,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/pcs/create', Pcs\Create::class)->name('pcs.create');
     Route::get('/pcs/{character}/edit', Pcs\Edit::class)->name('pcs.edit');
     Route::get('/pcs/{character}/diary/create', DiaryEntries\Create::class)->name('diary.create');
+    Route::get('/diary/create', DiaryEntries\Create::class)->name('diary.create.judge');
     Route::get('/diary/{diaryEntry}/edit', DiaryEntries\Edit::class)->name('diary.edit');
 
     Route::get('/npcs', Npcs\Index::class)->name('npcs.index');
@@ -37,6 +39,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/animals', Animals\Index::class)->name('animals.index');
     Route::get('/animals/create', Animals\Create::class)->name('animals.create');
     Route::get('/animals/{animal}/edit', Animals\Edit::class)->name('animals.edit');
+
+    Route::get('/users', Users\Index::class)->name('users.index');
 });
 
 Route::get('/map', Connections\Map::class)->name('connections.map');

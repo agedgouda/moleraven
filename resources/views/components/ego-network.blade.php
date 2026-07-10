@@ -11,6 +11,10 @@
 
     if ($graph) {
         $egoConfig = json_encode(['colors' => $colors, 'mode' => 'graph', 'nodes' => $graph['nodes'], 'links' => $graph['links'], 'id' => $networkId]);
+    } elseif ($centerless) {
+        $connNodes = collect($connections)->map(fn($c, $i) => array_merge($c, ['id' => 'conn-' . $i, 'isCenter' => false]))->values()->all();
+
+        $egoConfig = json_encode(['colors' => $colors, 'conns' => $connNodes, 'id' => $networkId, 'centerless' => true]);
     } else {
         $connNodes = collect($connections)->map(fn($c, $i) => array_merge($c, ['id' => 'conn-' . $i, 'isCenter' => false]))->values()->all();
 
@@ -23,7 +27,7 @@
         }
 
         $centerNode = ['id' => 'center', 'name' => $center['name'], 'label' => $center['type'], 'isCenter' => true, 'route' => $center['route'] ?? null, 'relation' => $centerRelation, 'imageUrl' => $center['imageUrl'] ?? null];
-        $egoConfig = json_encode(['colors' => $colors, 'center' => $centerNode, 'conns' => $connNodes, 'id' => $networkId, 'centerless' => $centerless]);
+        $egoConfig = json_encode(['colors' => $colors, 'center' => $centerNode, 'conns' => $connNodes, 'id' => $networkId, 'centerless' => false]);
     }
 @endphp
 

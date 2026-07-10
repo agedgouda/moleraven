@@ -29,13 +29,13 @@
         <div class="flex items-center gap-3">
             <x-entity-icon :model="$this->latestEntry->character" class="h-9 w-9 shrink-0 rounded-full" />
             <div>
-                <div class="font-semibold text-zinc-900 dark:text-white">{{ $this->latestEntry->character->name }}</div>
+                <div class="font-semibold text-zinc-900 dark:text-white">{{ $this->latestEntry->character->name ?? 'Home Office' }}</div>
                 @if ($this->latestEntry->entry_date)
                     <div class="font-mono text-sm text-zinc-500">{{ $this->latestEntry->entry_date }}</div>
                 @endif
             </div>
             @auth
-                @if (auth()->id() === $this->latestEntry->character->user_id)
+                @if ($this->latestEntry->character ? auth()->id() === $this->latestEntry->character->user_id : auth()->user()->is_judge)
                     <flux:button href="{{ route('diary.edit', $this->latestEntry) . '?return_to=' . urlencode(url()->current() . ($entryId ? '?entry_id=' . $entryId : '')) }}" icon="pencil" variant="ghost" size="sm" class="ml-auto" wire:navigate />
                 @endif
             @endauth
@@ -49,12 +49,12 @@
                 'route'    => $c['route'],
                 'imageUrl' => $c['model']?->image_path ? asset('storage/' . $c['model']->image_path) : null,
             ])->values()->toArray();
-            $egoCenter = [
+            $egoCenter = $this->latestEntry->character ? [
                 'name'     => $this->latestEntry->character->name,
                 'type'     => 'PC',
                 'imageUrl' => $this->latestEntry->character->image_path ? asset('storage/' . $this->latestEntry->character->image_path) : null,
                 'route'    => route('pcs.show', $this->latestEntry->character),
-            ];
+            ] : null;
         @endphp
 
         <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
@@ -69,7 +69,7 @@
 
             {{-- Right: ego-network --}}
             <div>
-                <x-ego-network :center="$egoCenter" :connections="$egoConns" />
+                <x-ego-network :center="$egoCenter" :connections="$egoConns" :centerless="! $egoCenter" />
             </div>
         </div>
 
