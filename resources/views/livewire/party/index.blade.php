@@ -79,7 +79,7 @@
         {{-- Read mode --}}
         <div x-show="!editing" class="min-h-10 rounded-lg border border-zinc-200 px-4 py-3 dark:border-zinc-700">
             @if ($notes)
-                <div class="prose prose-sm dark:prose-invert max-w-none break-words">{!! $notes !!}</div>
+                <div class="prose prose-sm dark:prose-invert max-w-none break-words [&_pre]:whitespace-pre-wrap [&_pre]:break-words">{!! $notes !!}</div>
             @else
                 <span class="text-sm italic text-zinc-400">No notes yet.</span>
             @endif
