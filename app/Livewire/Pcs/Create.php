@@ -24,6 +24,8 @@ class Create extends Component
 
     public int $credits = 0;
 
+    public int $debt = 0;
+
     public ?int $homeworldPlanetId = null;
 
     public ?int $lastKnownPlanetId = null;
@@ -49,6 +51,7 @@ class Create extends Component
             'status' => 'required|string',
             'age' => 'nullable|integer|min:1|max:150',
             'credits' => 'integer|min:0',
+            'debt' => 'integer|min:0',
             'strength' => 'required|integer|min:0|max:15',
             'dexterity' => 'required|integer|min:0|max:15',
             'endurance' => 'required|integer|min:0|max:15',
@@ -64,6 +67,7 @@ class Create extends Component
             'is_current' => $this->isCurrent,
             'age' => $this->age,
             'credits' => $this->credits,
+            'debt' => $this->debt,
             'homeworld_planet_id' => $this->homeworldPlanetId,
             'last_known_planet_id' => $this->lastKnownPlanetId,
             'strength' => $this->strength,

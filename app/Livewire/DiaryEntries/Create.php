@@ -26,8 +26,8 @@ class Create extends Component
     public function mount(Character $character): void
     {
         $this->character = $character;
-        $last = $character->diaryEntries()->orderByDesc('entry_date')->orderByDesc('created_at')->value('entry_date');
-        $this->entryDate = $last ?? '1105-001';
+        $last = $character->diaryEntries()->orderByDesc('entry_date')->orderByDesc('created_at')->first();
+        $this->entryDate = $last->entry_date ?? '1105-001';
         if ($this->returnTo === '') {
             $this->returnTo = url()->previous(route('pcs.edit', $character));
         }

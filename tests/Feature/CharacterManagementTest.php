@@ -50,12 +50,14 @@ describe('character creation', function () {
             ->set('socialStanding', 6)
             ->set('age', 26)
             ->set('credits', 5000)
+            ->set('debt', 1500)
             ->call('save')
             ->assertHasNoErrors();
 
         $character = Character::where('name', 'Ander Voss')->first();
         expect($character)->not->toBeNull()
-            ->and($character->user_id)->toBe($this->user->id);
+            ->and($character->user_id)->toBe($this->user->id)
+            ->and($character->debt)->toBe(1500);
     });
 });
 
@@ -109,11 +111,13 @@ describe('character editing', function () {
         Livewire::test(EditCharacter::class, ['character' => $character])
             ->set('name', 'Updated Name')
             ->set('credits', 9999)
+            ->set('debt', 250)
             ->call('save')
             ->assertHasNoErrors();
 
         expect($character->fresh()->name)->toBe('Updated Name')
-            ->and($character->fresh()->credits)->toBe(9999);
+            ->and($character->fresh()->credits)->toBe(9999)
+            ->and($character->fresh()->debt)->toBe(250);
     });
 });
 

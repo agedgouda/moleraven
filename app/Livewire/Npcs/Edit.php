@@ -74,19 +74,15 @@ class Edit extends Component
     #[Computed]
     public function allConnections(): Collection
     {
-        $character = $this->npc->characterConnections()->with('character')->get()->map(fn ($c) => [
-            'id' => $c->id, 'type' => 'character', 'model' => $c->character,
-            'name' => $c->character->name, 'label' => 'PC',
-            'route' => route('pcs.edit', $c->character),
-            'relationshipType' => $c->relationship_type, 'notes' => $c->notes,
-        ]);
+        $character = $this->npc->characterConnections()->with('character')->get()->map(fn (CharacterNpc $c) => $this->makeConnection(
+            $c->id, 'character', $c->character->name, 'PC',
+            route('pcs.edit', $c->character), $c->relationship_type, $c->notes, $c->character,
+        ));
 
-        $org = $this->npc->organizations()->with('organization')->get()->map(fn ($c) => [
-            'id' => $c->id, 'type' => 'org', 'model' => $c->organization,
-            'name' => $c->organization->name, 'label' => 'Organization',
-            'route' => route('organizations.edit', $c->organization),
-            'relationshipType' => $c->relationship_type, 'notes' => $c->notes,
-        ]);
+        $org = $this->npc->organizations()->with('organization')->get()->map(fn (NpcOrganization $c) => $this->makeConnection(
+            $c->id, 'org', $c->organization->name, 'Organization',
+            route('organizations.edit', $c->organization), $c->relationship_type, $c->notes, $c->organization,
+        ));
 
         return $this->applyConnectionFilters($character->concat($org));
     }
@@ -151,12 +147,12 @@ class Edit extends Component
         $this->connectionModalNotes = '';
 
         if ($id && $type === 'character') {
-            $conn = CharacterNpc::find($id);
+            $conn = CharacterNpc::findOrFail($id);
             $this->connectionModalCharacterId = $conn->character_id;
             $this->connectionModalCharacterRelType = $conn->relationship_type->value;
             $this->connectionModalNotes = $conn->notes ?? '';
         } elseif ($id && $type === 'org') {
-            $conn = NpcOrganization::find($id);
+            $conn = NpcOrganization::findOrFail($id);
             $this->connectionModalOrgId = $conn->organization_id;
             $this->connectionModalOrgRelType = $conn->relationship_type->value;
             $this->connectionModalNotes = $conn->notes ?? '';
@@ -185,7 +181,7 @@ class Edit extends Component
             ];
 
             if ($this->editingConnectionId) {
-                CharacterNpc::find($this->editingConnectionId)->update($data);
+                CharacterNpc::findOrFail($this->editingConnectionId)->update($data);
             } else {
                 $this->npc->characterConnections()->create($data);
             }
@@ -204,7 +200,7 @@ class Edit extends Component
             ];
 
             if ($this->editingConnectionId) {
-                NpcOrganization::find($this->editingConnectionId)->update($data);
+                NpcOrganization::findOrFail($this->editingConnectionId)->update($data);
             } else {
                 $this->npc->organizations()->create($data);
             }

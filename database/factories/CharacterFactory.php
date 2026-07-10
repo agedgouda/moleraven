@@ -29,6 +29,7 @@ class CharacterFactory extends Factory
             'homeworld_planet_id' => null,
             'last_known_planet_id' => null,
             'credits' => fake()->numberBetween(0, 100000),
+            'debt' => 0,
             'notes' => null,
         ];
     }

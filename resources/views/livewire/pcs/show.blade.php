@@ -24,6 +24,10 @@
                 <div class="text-zinc-500 dark:text-zinc-400">Credits</div>
                 <div class="font-mono text-zinc-800 dark:text-zinc-200">Cr{{ number_format($character->credits) }}</div>
             @endif
+            @if ($character->debt)
+                <div class="text-zinc-500 dark:text-zinc-400">Debt</div>
+                <div class="font-mono text-zinc-800 dark:text-zinc-200">Cr{{ number_format($character->debt) }}</div>
+            @endif
         </div>
     </x-slot>
 
@@ -83,6 +87,9 @@
                 <div x-show="tab === 'inventory'" class="space-y-3 p-6">
                     @if ($character->credits)
                         <div class="text-sm text-zinc-500 dark:text-zinc-400">Credits: <span class="font-mono font-semibold text-zinc-800 dark:text-zinc-200">Cr{{ number_format($character->credits) }}</span></div>
+                    @endif
+                    @if ($character->debt)
+                        <div class="text-sm text-zinc-500 dark:text-zinc-400">Debt: <span class="font-mono font-semibold text-zinc-800 dark:text-zinc-200">Cr{{ number_format($character->debt) }}</span></div>
                     @endif
                     @if ($this->inventoryItems->isEmpty())
                         <flux:text class="text-sm text-zinc-400">No inventory items.</flux:text>

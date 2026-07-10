@@ -2,7 +2,9 @@
 
 namespace App\Enums;
 
-enum NpcRelationshipType: string
+use App\Contracts\HasLabel;
+
+enum NpcRelationshipType: string implements HasLabel
 {
     case Ally = 'ally';
     case Contact = 'contact';

@@ -88,12 +88,14 @@ class Edit extends Component
 
     // ---- Connections ----
 
+    /** @return Collection<int, CharacterOrganization> */
     #[Computed]
     public function characterConnections(): Collection
     {
         return $this->organization->characterMemberships()->with('character')->get();
     }
 
+    /** @return Collection<int, NpcOrganization> */
     #[Computed]
     public function npcConnections(): Collection
     {
@@ -104,10 +106,10 @@ class Edit extends Component
     public function orgConnections(): Collection
     {
         $outgoing = $this->organization->orgLinks()->with('relatedOrganization')->get()
-            ->map(fn ($link) => ['id' => $link->id, 'direction' => 'out', 'org' => $link->relatedOrganization, 'relationship_type' => $link->relationship_type, 'notes' => $link->notes]);
+            ->map(fn (OrganizationOrganization $link) => ['id' => $link->id, 'direction' => 'out', 'org' => $link->relatedOrganization, 'relationship_type' => $link->relationship_type, 'notes' => $link->notes]);
 
         $incoming = $this->organization->orgLinkedBy()->with('organization')->get()
-            ->map(fn ($link) => ['id' => $link->id, 'direction' => 'in', 'org' => $link->organization, 'relationship_type' => $link->relationship_type, 'notes' => $link->notes]);
+            ->map(fn (OrganizationOrganization $link) => ['id' => $link->id, 'direction' => 'in', 'org' => $link->organization, 'relationship_type' => $link->relationship_type, 'notes' => $link->notes]);
 
         return $outgoing->concat($incoming)->sortBy(fn ($item) => $item['org']->name)->values();
     }
@@ -115,26 +117,20 @@ class Edit extends Component
     #[Computed]
     public function allConnections(): Collection
     {
-        $characters = $this->characterConnections->map(fn ($c) => [
-            'id' => $c->id, 'type' => 'character', 'model' => $c->character,
-            'name' => $c->character->name, 'label' => 'PC',
-            'route' => route('pcs.edit', $c->character),
-            'relationshipType' => $c->relationship_type, 'notes' => $c->notes,
-        ]);
+        $characters = $this->characterConnections->map(fn (CharacterOrganization $c) => $this->makeConnection(
+            $c->id, 'character', $c->character->name, 'PC',
+            route('pcs.edit', $c->character), $c->relationship_type, $c->notes, $c->character,
+        ));
 
-        $npcs = $this->npcConnections->map(fn ($c) => [
-            'id' => $c->id, 'type' => 'npc', 'model' => $c->npc,
-            'name' => $c->npc->name, 'label' => 'NPC',
-            'route' => route('npcs.edit', $c->npc),
-            'relationshipType' => $c->relationship_type, 'notes' => $c->notes,
-        ]);
+        $npcs = $this->npcConnections->map(fn (NpcOrganization $c) => $this->makeConnection(
+            $c->id, 'npc', $c->npc->name, 'NPC',
+            route('npcs.edit', $c->npc), $c->relationship_type, $c->notes, $c->npc,
+        ));
 
-        $orgs = $this->orgConnections->map(fn ($c) => [
-            'id' => $c['id'], 'type' => 'org', 'model' => $c['org'],
-            'name' => $c['org']->name, 'label' => 'Organization',
-            'route' => route('organizations.edit', $c['org']),
-            'relationshipType' => $c['relationship_type'], 'notes' => $c['notes'],
-        ]);
+        $orgs = $this->orgConnections->map(fn (array $c) => $this->makeConnection(
+            $c['id'], 'org', $c['org']->name, 'Organization',
+            route('organizations.edit', $c['org']), $c['relationship_type'], $c['notes'], $c['org'],
+        ));
 
         return $this->applyConnectionFilters($characters->concat($npcs)->concat($orgs));
     }
@@ -146,17 +142,17 @@ class Edit extends Component
         $this->connectionModalNotes = '';
 
         if ($id && $type === 'character') {
-            $conn = CharacterOrganization::find($id);
+            $conn = CharacterOrganization::findOrFail($id);
             $this->connectionModalCharacterId = $conn->character_id;
             $this->connectionModalCharacterRelType = $conn->relationship_type->value;
             $this->connectionModalNotes = $conn->notes ?? '';
         } elseif ($id && $type === 'npc') {
-            $conn = NpcOrganization::find($id);
+            $conn = NpcOrganization::findOrFail($id);
             $this->connectionModalNpcId = $conn->npc_id;
             $this->connectionModalNpcRelType = $conn->relationship_type->value;
             $this->connectionModalNotes = $conn->notes ?? '';
         } elseif ($id && $type === 'org') {
-            $conn = OrganizationOrganization::find($id);
+            $conn = OrganizationOrganization::findOrFail($id);
             $this->connectionModalOrgId = $conn->related_organization_id;
             $this->connectionModalOrgRelType = $conn->relationship_type->value;
             $this->connectionModalNotes = $conn->notes ?? '';
@@ -187,7 +183,7 @@ class Edit extends Component
             ];
 
             if ($this->editingConnectionId) {
-                CharacterOrganization::find($this->editingConnectionId)->update($data);
+                CharacterOrganization::findOrFail($this->editingConnectionId)->update($data);
             } else {
                 $this->organization->characterMemberships()->create($data);
             }
@@ -206,7 +202,7 @@ class Edit extends Component
             ];
 
             if ($this->editingConnectionId) {
-                NpcOrganization::find($this->editingConnectionId)->update($data);
+                NpcOrganization::findOrFail($this->editingConnectionId)->update($data);
             } else {
                 $this->organization->npcMemberships()->create($data);
             }
@@ -225,7 +221,7 @@ class Edit extends Component
             ];
 
             if ($this->editingConnectionId) {
-                OrganizationOrganization::find($this->editingConnectionId)->update($data);
+                OrganizationOrganization::findOrFail($this->editingConnectionId)->update($data);
             } else {
                 $this->organization->orgLinks()->create($data);
             }

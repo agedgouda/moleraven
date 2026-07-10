@@ -61,6 +61,7 @@ class Npc extends Model
     }
 
     /** @return HasMany<CharacterNpc, $this> */
+    /** @return HasMany<CharacterNpc, $this> */
     public function characterConnections(): HasMany
     {
         return $this->hasMany(CharacterNpc::class);

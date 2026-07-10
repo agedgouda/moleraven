@@ -249,9 +249,7 @@
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {{-- Entity network --}}
         <x-ego-network
-            :center="['name' => $name, 'type' => 'Planet', 'imageUrl' => null, 'route' => route('planets.show', $planet)]"
-            :connections="$this->networkConnections"
-            :centerless="true"
+            :graph="$this->planetGraph"
             title="§ 7 — Connections"
         />
 

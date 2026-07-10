@@ -43,6 +43,8 @@ class Edit extends Component
 
     public int $credits = 0;
 
+    public int $debt = 0;
+
     public ?int $homeworldPlanetId = null;
 
     public ?int $lastKnownPlanetId = null;
@@ -122,19 +124,15 @@ class Edit extends Component
     #[Computed]
     public function allConnections(): Collection
     {
-        $npc = $this->character->characterNpcs()->with('npc')->get()->map(fn ($c) => [
-            'id' => $c->id, 'type' => 'npc', 'model' => $c->npc,
-            'name' => $c->npc->name, 'label' => 'NPC',
-            'route' => route('npcs.edit', $c->npc),
-            'relationshipType' => $c->relationship_type, 'notes' => $c->notes,
-        ]);
+        $npc = $this->character->characterNpcs()->with('npc')->get()->map(fn (CharacterNpc $c) => $this->makeConnection(
+            $c->id, 'npc', $c->npc->name, 'NPC',
+            route('npcs.edit', $c->npc), $c->relationship_type, $c->notes, $c->npc,
+        ));
 
-        $org = $this->character->organizations()->with('organization')->get()->map(fn ($c) => [
-            'id' => $c->id, 'type' => 'org', 'model' => $c->organization,
-            'name' => $c->organization->name, 'label' => 'Organization',
-            'route' => route('organizations.edit', $c->organization),
-            'relationshipType' => $c->relationship_type, 'notes' => $c->notes,
-        ]);
+        $org = $this->character->organizations()->with('organization')->get()->map(fn (CharacterOrganization $c) => $this->makeConnection(
+            $c->id, 'org', $c->organization->name, 'Organization',
+            route('organizations.edit', $c->organization), $c->relationship_type, $c->notes, $c->organization,
+        ));
 
         return $this->applyConnectionFilters($npc->concat($org));
     }
@@ -147,6 +145,7 @@ class Edit extends Component
         $this->isCurrent = $character->is_current;
         $this->age = $character->age;
         $this->credits = $character->credits ?? 0;
+        $this->debt = $character->debt ?? 0;
         $this->homeworldPlanetId = $character->homeworld_planet_id;
         $this->lastKnownPlanetId = $character->last_known_planet_id;
         $this->strength = $character->strength;
@@ -165,6 +164,7 @@ class Edit extends Component
             'status' => 'required|string',
             'age' => 'nullable|integer|min:1|max:150',
             'credits' => 'integer|min:0',
+            'debt' => 'integer|min:0',
             'strength' => 'required|integer|min:0|max:15',
             'dexterity' => 'required|integer|min:0|max:15',
             'endurance' => 'required|integer|min:0|max:15',
@@ -179,6 +179,7 @@ class Edit extends Component
             'is_current' => $this->isCurrent,
             'age' => $this->age,
             'credits' => $this->credits,
+            'debt' => $this->debt,
             'homeworld_planet_id' => $this->homeworldPlanetId,
             'last_known_planet_id' => $this->lastKnownPlanetId,
             'strength' => $this->strength,
@@ -203,7 +204,7 @@ class Edit extends Component
     public function openCareerModal(?int $termId = null): void
     {
         if ($termId) {
-            $term = CareerTerm::find($termId);
+            $term = CareerTerm::findOrFail($termId);
             $this->editingCareerTermId = $termId;
             $this->careerModalCareer = $term->career;
             $this->careerModalAssignment = $term->assignment ?? '';
@@ -242,7 +243,7 @@ class Edit extends Component
         ];
 
         if ($this->editingCareerTermId) {
-            CareerTerm::find($this->editingCareerTermId)->update($data);
+            CareerTerm::findOrFail($this->editingCareerTermId)->update($data);
         } else {
             $this->character->careerTerms()->create($data);
         }
@@ -263,7 +264,7 @@ class Edit extends Component
     public function openInventoryModal(?int $itemId = null): void
     {
         if ($itemId) {
-            $item = InventoryItem::find($itemId);
+            $item = InventoryItem::findOrFail($itemId);
             $this->editingInventoryId = $itemId;
             $this->inventoryModalName = $item->name;
             $this->inventoryModalQuantity = $item->quantity ?? 1;
@@ -292,7 +293,7 @@ class Edit extends Component
         ];
 
         if ($this->editingInventoryId) {
-            InventoryItem::find($this->editingInventoryId)->update($data);
+            InventoryItem::findOrFail($this->editingInventoryId)->update($data);
         } else {
             $this->character->inventoryItems()->create($data);
         }
@@ -317,12 +318,12 @@ class Edit extends Component
         $this->connectionModalNotes = '';
 
         if ($id && $type === 'npc') {
-            $conn = CharacterNpc::find($id);
+            $conn = CharacterNpc::findOrFail($id);
             $this->connectionModalNpcId = $conn->npc_id;
             $this->connectionModalNpcRelType = $conn->relationship_type->value;
             $this->connectionModalNotes = $conn->notes ?? '';
         } elseif ($id && $type === 'org') {
-            $conn = CharacterOrganization::find($id);
+            $conn = CharacterOrganization::findOrFail($id);
             $this->connectionModalOrgId = $conn->organization_id;
             $this->connectionModalOrgRelType = $conn->relationship_type->value;
             $this->connectionModalNotes = $conn->notes ?? '';
@@ -351,7 +352,7 @@ class Edit extends Component
             ];
 
             if ($this->editingConnectionId) {
-                CharacterNpc::find($this->editingConnectionId)->update($data);
+                CharacterNpc::findOrFail($this->editingConnectionId)->update($data);
             } else {
                 $this->character->characterNpcs()->create($data);
             }
@@ -370,7 +371,7 @@ class Edit extends Component
             ];
 
             if ($this->editingConnectionId) {
-                CharacterOrganization::find($this->editingConnectionId)->update($data);
+                CharacterOrganization::findOrFail($this->editingConnectionId)->update($data);
             } else {
                 $this->character->organizations()->create($data);
             }

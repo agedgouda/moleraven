@@ -30,6 +30,7 @@ class Organization extends Model
     }
 
     /** @return HasMany<CharacterOrganization, $this> */
+    /** @return HasMany<CharacterOrganization, $this> */
     public function characterMemberships(): HasMany
     {
         return $this->hasMany(CharacterOrganization::class);

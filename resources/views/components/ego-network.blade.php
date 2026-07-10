@@ -1,12 +1,30 @@
-@props(['center', 'connections', 'title' => null, 'centerless' => false])
+@props(['center' => null, 'connections' => [], 'title' => null, 'centerless' => false, 'graph' => null])
 
-@if (count($connections) > 0)
+@php
+    $hasContent = $graph ? count($graph['nodes']) > 0 : count($connections) > 0;
+@endphp
+
+@if ($hasContent)
 @php
     $colors = config('campaign.entity_colors');
     $networkId = 'ego-' . uniqid();
-    $centerNode = ['id' => 'center', 'name' => $center['name'], 'label' => $center['type'], 'isCenter' => true, 'route' => $center['route'] ?? null, 'relation' => null, 'imageUrl' => $center['imageUrl'] ?? null];
-    $connNodes = collect($connections)->map(fn($c, $i) => array_merge($c, ['id' => 'conn-' . $i, 'isCenter' => false]))->values()->all();
-    $egoConfig = json_encode(['colors' => $colors, 'center' => $centerNode, 'conns' => $connNodes, 'id' => $networkId, 'centerless' => $centerless]);
+
+    if ($graph) {
+        $egoConfig = json_encode(['colors' => $colors, 'mode' => 'graph', 'nodes' => $graph['nodes'], 'links' => $graph['links'], 'id' => $networkId]);
+    } else {
+        $connNodes = collect($connections)->map(fn($c, $i) => array_merge($c, ['id' => 'conn-' . $i, 'isCenter' => false]))->values()->all();
+
+        // When the center is a non-PC entity, relation belongs under the center (from the PC's POV),
+        // not under the PC satellite nodes.
+        $centerRelation = null;
+        if ($center['type'] !== 'PC') {
+            $centerRelation = collect($connNodes)->where('label', 'PC')->pluck('relation')->unique()->filter()->implode(', ') ?: null;
+            $connNodes = collect($connNodes)->map(fn($c) => $c['label'] === 'PC' ? array_merge($c, ['relation' => null]) : $c)->values()->all();
+        }
+
+        $centerNode = ['id' => 'center', 'name' => $center['name'], 'label' => $center['type'], 'isCenter' => true, 'route' => $center['route'] ?? null, 'relation' => $centerRelation, 'imageUrl' => $center['imageUrl'] ?? null];
+        $egoConfig = json_encode(['colors' => $colors, 'center' => $centerNode, 'conns' => $connNodes, 'id' => $networkId, 'centerless' => $centerless]);
+    }
 @endphp
 
 <div class="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-700" x-ignore data-ego-network="{{ $egoConfig }}">

@@ -2,7 +2,9 @@
 
 namespace App\Enums;
 
-enum OrgOrgRelationshipType: string
+use App\Contracts\HasLabel;
+
+enum OrgOrgRelationshipType: string implements HasLabel
 {
     case Enemy = 'enemy';
     case Competitor = 'competitor';

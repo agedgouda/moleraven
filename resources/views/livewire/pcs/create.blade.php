@@ -31,7 +31,7 @@
                 </flux:field>
             </div>
 
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-3 gap-4">
                 <flux:field>
                     <flux:label>Age</flux:label>
                     <flux:input type="number" wire:model="age" min="1" max="150" />
@@ -42,6 +42,12 @@
                     <flux:label>Credits</flux:label>
                     <flux:input type="number" wire:model="credits" min="0" />
                     <flux:error name="credits" />
+                </flux:field>
+
+                <flux:field>
+                    <flux:label>Debt</flux:label>
+                    <flux:input type="number" wire:model="debt" min="0" />
+                    <flux:error name="debt" />
                 </flux:field>
             </div>
 

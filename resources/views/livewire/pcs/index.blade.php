@@ -21,6 +21,7 @@
                         <th class="px-4 py-3 text-left font-semibold text-zinc-600 dark:text-zinc-300">Status</th>
                         <th class="px-4 py-3 text-left font-semibold text-zinc-600 dark:text-zinc-300">Age</th>
                         <th class="px-4 py-3 text-left font-semibold text-zinc-600 dark:text-zinc-300">Credits</th>
+                        <th class="px-4 py-3 text-left font-semibold text-zinc-600 dark:text-zinc-300">Debt</th>
                         <th class="px-4 py-3 text-left font-semibold text-zinc-600 dark:text-zinc-300">Current</th>
                         <th class="px-4 py-3"></th>
                     </tr>
@@ -47,6 +48,7 @@
                             </td>
                             <td class="px-4 py-3 text-zinc-600 dark:text-zinc-400">{{ $character->age ?? '—' }}</td>
                             <td class="px-4 py-3 text-zinc-600 dark:text-zinc-400">{{ number_format($character->credits ?? 0) }} Cr</td>
+                            <td class="px-4 py-3 text-zinc-600 dark:text-zinc-400">{{ number_format($character->debt ?? 0) }} Cr</td>
                             <td class="px-4 py-3">
                                 @if($character->is_current)
                                     <span class="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-800 dark:bg-blue-900/30 dark:text-blue-400">Current</span>

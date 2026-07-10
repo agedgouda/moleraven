@@ -116,11 +116,19 @@
                             <flux:button size="sm" icon="plus" wire:click="openInventoryModal">Add Item</flux:button>
                         </div>
 
-                        <flux:field class="mb-4">
-                            <flux:label>Credits</flux:label>
-                            <flux:input type="number" wire:model="credits" min="0" />
-                            <flux:error name="credits" />
-                        </flux:field>
+                        <div class="mb-4 grid grid-cols-2 gap-4">
+                            <flux:field>
+                                <flux:label>Credits</flux:label>
+                                <flux:input type="number" wire:model="credits" min="0" />
+                                <flux:error name="credits" />
+                            </flux:field>
+
+                            <flux:field>
+                                <flux:label>Debt</flux:label>
+                                <flux:input type="number" wire:model="debt" min="0" />
+                                <flux:error name="debt" />
+                            </flux:field>
+                        </div>
 
                         @if ($this->inventoryItems->isEmpty())
                             <flux:text class="text-sm text-zinc-400">No inventory items.</flux:text>

@@ -4,7 +4,10 @@ namespace App\Livewire\Planets;
 
 use App\Models\Animal;
 use App\Models\Character;
+use App\Models\CharacterNpc;
+use App\Models\CharacterOrganization;
 use App\Models\Npc;
+use App\Models\NpcOrganization;
 use App\Models\Organization;
 use App\Models\Planet;
 use App\Support\TravellerMap;
@@ -163,44 +166,76 @@ class Show extends Component
         return $result;
     }
 
-    /** @return list<array{name: string, label: string, relation: string, route: string, imageUrl: string|null}> */
+    /** @return array{nodes: list<array{id: string, name: string, label: string, relation: string|null, isCenter: bool, ringColor: null, imageUrl: string|null, route: string}>, links: list<array{source: string, target: string}>} */
     #[Computed]
-    public function networkConnections(): array
+    public function planetGraph(): array
     {
-        $characters = Character::where('last_known_planet_id', $this->planet->id)
-            ->get()
-            ->map(fn (Character $c) => [
-                'name' => $c->name,
-                'label' => 'PC',
-                'relation' => 'Last known location',
-                'route' => route('pcs.show', $c),
-                'imageUrl' => $c->image_path ? asset('storage/'.$c->image_path) : null,
-            ]);
+        /** @var array<string, array{id: string, name: string, label: string, relation: string|null, isCenter: bool, ringColor: null, imageUrl: string|null, route: string}> $nodeMap */
+        $nodeMap = [];
 
-        $npcs = Npc::where('last_known_planet_id', $this->planet->id)
-            ->get()
-            ->map(fn (Npc $n) => [
-                'name' => $n->name,
-                'label' => 'NPC',
-                'relation' => 'Last known location',
-                'route' => route('npcs.show', $n),
-                'imageUrl' => $n->image_path ? asset('storage/'.$n->image_path) : null,
-            ]);
+        $makeNode = fn (string $id, string $name, string $label, string $route, ?string $imagePath) => [
+            'id' => $id, 'name' => $name, 'label' => $label, 'relation' => null,
+            'isCenter' => false, 'ringColor' => null,
+            'imageUrl' => $imagePath ? asset('storage/'.$imagePath) : null,
+            'route' => $route,
+        ];
 
-        $orgs = Organization::where('base_of_operations_planet_id', $this->planet->id)
-            ->get()
-            ->map(fn (Organization $o) => [
-                'name' => $o->name,
-                'label' => 'Organization',
-                'relation' => 'Base of operations',
-                'route' => route('organizations.show', $o),
-                'imageUrl' => $o->image_path ? asset('storage/'.$o->image_path) : null,
-            ]);
+        foreach (Character::where('last_known_planet_id', $this->planet->id)->get() as $c) {
+            $nodeMap['pc-'.$c->id] ??= $makeNode('pc-'.$c->id, $c->name, 'PC', route('pcs.show', $c), $c->image_path);
+        }
 
-        /** @var list<array{name: string, label: string, relation: string, route: string, imageUrl: string|null}> $result */
-        $result = $characters->concat($npcs)->concat($orgs)->sortBy('name')->values()->toArray();
+        foreach (Npc::where('last_known_planet_id', $this->planet->id)->get() as $n) {
+            $nodeMap['npc-'.$n->id] ??= $makeNode('npc-'.$n->id, $n->name, 'NPC', route('npcs.show', $n), $n->image_path);
+        }
 
-        return $result;
+        $orgs = Organization::where('base_of_operations_planet_id', $this->planet->id)->get();
+        foreach ($orgs as $o) {
+            $nodeMap['org-'.$o->id] ??= $makeNode('org-'.$o->id, $o->name, 'Organization', route('organizations.show', $o), $o->image_path);
+        }
+
+        $links = [];
+        $orgIds = $orgs->pluck('id');
+
+        foreach (CharacterOrganization::whereIn('organization_id', $orgIds)->get() as $co) {
+            $pcKey = 'pc-'.$co->character_id;
+            $orgKey = 'org-'.$co->organization_id;
+            if (! isset($nodeMap[$pcKey])) {
+                $c = $co->character;
+                $nodeMap[$pcKey] = $makeNode($pcKey, $c->name, 'PC', route('pcs.show', $c), $c->image_path);
+            }
+            $nodeMap[$orgKey]['relation'] ??= $co->relationship_type->label();
+            $links[] = ['source' => $pcKey, 'target' => $orgKey];
+        }
+
+        foreach (NpcOrganization::whereIn('organization_id', $orgIds)->get() as $no) {
+            $npcKey = 'npc-'.$no->npc_id;
+            $orgKey = 'org-'.$no->organization_id;
+            if (! isset($nodeMap[$npcKey])) {
+                $n = $no->npc;
+                $nodeMap[$npcKey] = $makeNode($npcKey, $n->name, 'NPC', route('npcs.show', $n), $n->image_path);
+            }
+            $links[] = ['source' => $npcKey, 'target' => $orgKey];
+        }
+
+        /** @var array<string, array{id: string, name: string, label: string, relation: string|null, isCenter: bool, ringColor: null, imageUrl: string|null, route: string}> $nodeMap */
+        $npcIds = collect($nodeMap)->filter(fn ($n) => $n['label'] === 'NPC')->keys()
+            ->map(fn ($k) => (int) str_replace('npc-', '', $k));
+
+        foreach (CharacterNpc::whereIn('npc_id', $npcIds)->get() as $cn) {
+            $pcKey = 'pc-'.$cn->character_id;
+            $npcKey = 'npc-'.$cn->npc_id;
+            if (! isset($nodeMap[$pcKey])) {
+                $c = $cn->character;
+                $nodeMap[$pcKey] = $makeNode($pcKey, $c->name, 'PC', route('pcs.show', $c), $c->image_path);
+            }
+            $nodeMap[$npcKey]['relation'] ??= $cn->relationship_type->label();
+            $links[] = ['source' => $pcKey, 'target' => $npcKey];
+        }
+
+        /** @var list<array{id: string, name: string, label: string, relation: string|null, isCenter: bool, ringColor: null, imageUrl: string|null, route: string}> $nodes */
+        $nodes = array_values($nodeMap);
+
+        return ['nodes' => $nodes, 'links' => $links];
     }
 
     /** @return Collection<int, Animal> */

@@ -2,7 +2,9 @@
 
 namespace App\Enums;
 
-enum OrganizationRelationshipType: string
+use App\Contracts\HasLabel;
+
+enum OrganizationRelationshipType: string implements HasLabel
 {
     case Member = 'member';
     case FormerMember = 'former_member';
