@@ -61,7 +61,7 @@
             {{-- Left: entry --}}
             <div class="lg:col-span-2">
                 @if ($this->latestEntry->entry)
-                    <div class="prose prose-zinc dark:prose-invert max-w-none rounded-lg border border-zinc-200 px-6 py-4 dark:border-zinc-700">
+                    <div class="prose prose-zinc dark:prose-invert max-w-none break-words rounded-lg border border-zinc-200 px-6 py-4 dark:border-zinc-700">
                         {!! $this->latestEntry->entry !!}
                     </div>
                 @endif
