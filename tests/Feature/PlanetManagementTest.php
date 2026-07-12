@@ -3,6 +3,9 @@
 use App\Livewire\Planets\Create as CreatePlanet;
 use App\Livewire\Planets\Edit as EditPlanet;
 use App\Livewire\Planets\Index as ListPlanets;
+use App\Livewire\Planets\Show as ShowPlanet;
+use App\Models\Organization;
+use App\Models\OrganizationBase;
 use App\Models\Planet;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
@@ -86,5 +89,32 @@ describe('world data display', function () {
 
         Livewire::test(EditPlanet::class, ['planet' => $planet])
             ->assertSee('Regina (1910)');
+    });
+});
+
+describe('organization bases on a planet', function () {
+    it('shows an organization based on this planet in the connections graph', function () {
+        $planet = Planet::factory()->create();
+        $org = Organization::factory()->create(['name' => 'Zhodani Consulate']);
+        OrganizationBase::factory()->for($org)->for($planet)->create();
+
+        $graph = Livewire::test(ShowPlanet::class, ['planet' => $planet])
+            ->instance()
+            ->planetGraph();
+
+        expect(collect($graph['nodes'])->pluck('name'))->toContain('Zhodani Consulate');
+    });
+
+    it('does not show organizations based elsewhere', function () {
+        $planet = Planet::factory()->create();
+        $otherPlanet = Planet::factory()->create();
+        $org = Organization::factory()->create(['name' => 'Distant Corp']);
+        OrganizationBase::factory()->for($org)->for($otherPlanet)->create();
+
+        $graph = Livewire::test(ShowPlanet::class, ['planet' => $planet])
+            ->instance()
+            ->planetGraph();
+
+        expect(collect($graph['nodes'])->pluck('name'))->not->toContain('Distant Corp');
     });
 });

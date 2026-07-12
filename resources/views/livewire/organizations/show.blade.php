@@ -11,9 +11,18 @@
                 <div class="text-zinc-500 dark:text-zinc-400">Type</div>
                 <div class="text-zinc-800 dark:text-zinc-200">{{ $organization->type }}</div>
             @endif
-            @if ($organization->baseOfOperations)
-                <div class="text-zinc-500 dark:text-zinc-400">Base of Operations</div>
-                <div class="text-zinc-800 dark:text-zinc-200">{{ $organization->baseOfOperations->display_label }}</div>
+            @if ($organization->bases->isNotEmpty())
+                <div class="text-zinc-500 dark:text-zinc-400">Bases of Operations</div>
+                <div class="text-zinc-800 dark:text-zinc-200">
+                    @foreach ($organization->bases as $base)
+                        <div>
+                            {{ $base->planet->display_label }}
+                            @if ($base->is_headquarters)
+                                <flux:badge size="sm" color="{{ $base->headquarters_type->color() }}">{{ $base->headquarters_type->label() }} HQ</flux:badge>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
             @endif
         </div>
     </x-slot>

@@ -22,7 +22,7 @@ class Index extends Component
     public function render(): View
     {
         $organizations = Organization::query()
-            ->with('baseOfOperations')
+            ->with('bases.planet')
             ->when($this->search, fn ($q) => $q->where('name', 'like', "%{$this->search}%")
                 ->orWhere('type', 'like', "%{$this->search}%"))
             ->orderBy('name')

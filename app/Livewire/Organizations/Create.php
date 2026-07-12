@@ -16,8 +16,6 @@ class Create extends Component
 
     public ?string $type = '';
 
-    public ?int $baseOfOperationsPlanetId = null;
-
     public ?string $notes = '';
 
     public function save(): void
@@ -30,7 +28,6 @@ class Create extends Component
         $org = Organization::create([
             'name' => $this->name,
             'type' => $this->type ?: null,
-            'base_of_operations_planet_id' => $this->baseOfOperationsPlanetId,
             'notes' => $this->notes ?: null,
         ]);
 

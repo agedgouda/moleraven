@@ -11,8 +11,10 @@
         <img src="{{ $imageSrc }}" alt="Portrait" class="aspect-square w-full object-cover">
         @if ($model->image_path)
             <button type="button"
-                wire:click="deleteImage"
-                wire:confirm="Remove this image?"
+                x-on:click="$dispatch('confirm-delete-image', {
+                    action: 'deleteImage',
+                    message: 'Remove this image? This cannot be undone.'
+                })"
                 class="absolute top-2 right-2 rounded-full bg-black/50 p-1 text-white hover:bg-black/70">
                 <flux:icon name="x-mark" class="size-4" />
             </button>
@@ -70,4 +72,6 @@
             </div>
         </div>
     </div>
+
+    <x-confirm-delete id="confirm-delete-image" />
 </div>

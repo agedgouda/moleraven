@@ -17,7 +17,7 @@
                     <tr>
                         <th class="px-4 py-3 text-left font-semibold text-zinc-600 dark:text-zinc-300">Name</th>
                         <th class="px-4 py-3 text-left font-semibold text-zinc-600 dark:text-zinc-300">Type</th>
-                        <th class="px-4 py-3 text-left font-semibold text-zinc-600 dark:text-zinc-300">Base of Operations</th>
+                        <th class="px-4 py-3 text-left font-semibold text-zinc-600 dark:text-zinc-300">Bases of Operations</th>
                         <th class="px-4 py-3"></th>
                     </tr>
                 </thead>
@@ -31,11 +31,25 @@
                                 </a>
                             </td>
                             <td class="px-4 py-3 text-zinc-600 dark:text-zinc-400">{{ $org->type ?? '—' }}</td>
-                            <td class="px-4 py-3 text-zinc-600 dark:text-zinc-400">{{ $org->baseOfOperations?->display_label ?? '—' }}</td>
+                            <td class="px-4 py-3 text-zinc-600 dark:text-zinc-400">
+                                {{ $org->bases->isNotEmpty()
+                                    ? $org->bases->map(fn ($base) => $base->planet->display_label . ($base->is_headquarters ? ' (HQ)' : ''))->implode(', ')
+                                    : '—' }}
+                            </td>
                             <td class="px-4 py-3 text-right">
                                 <div class="flex justify-end gap-2">
                                     <flux:button size="sm" href="{{ route('organizations.edit', $org) }}" wire:navigate icon="pencil" variant="ghost" />
-                                    <flux:button size="sm" wire:click="deleteOrganization({{ $org->id }})" wire:confirm="Delete this organization?" icon="trash" variant="ghost" class="text-red-500 hover:text-red-700" />
+                                    <flux:button
+                                        size="sm"
+                                        icon="trash"
+                                        variant="ghost"
+                                        class="text-red-500 hover:text-red-700"
+                                        x-on:click="$dispatch('confirm-delete', {
+                                            action: 'deleteOrganization',
+                                            params: [{{ $org->id }}],
+                                            message: 'Delete {{ $org->name }}? This cannot be undone.'
+                                        })"
+                                    />
                                 </div>
                             </td>
                         </tr>
@@ -44,4 +58,6 @@
             </table>
         </div>
     @endif
+
+    <x-confirm-delete />
 </div>

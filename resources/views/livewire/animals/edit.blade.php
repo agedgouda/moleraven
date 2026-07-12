@@ -97,7 +97,17 @@
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <flux:button size="xs" icon="pencil" variant="ghost" wire:click="openAttackModal({{ $attack->id }})" />
-                                    <flux:button size="xs" icon="trash" variant="ghost" wire:click="deleteAttack({{ $attack->id }})" wire:confirm="Delete this attack?" class="text-red-500" />
+                                    <flux:button
+                                        size="xs"
+                                        icon="trash"
+                                        variant="ghost"
+                                        class="text-red-500"
+                                        x-on:click="$dispatch('confirm-delete', {
+                                            action: 'deleteAttack',
+                                            params: [{{ $attack->id }}],
+                                            message: 'Delete {{ $attack->name }}? This cannot be undone.'
+                                        })"
+                                    />
                                 </div>
                             </div>
                         @endforeach
@@ -127,7 +137,17 @@
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <flux:button size="xs" icon="pencil" variant="ghost" wire:click="openTraitModal({{ $trait->id }})" />
-                                    <flux:button size="xs" icon="trash" variant="ghost" wire:click="deleteTrait({{ $trait->id }})" wire:confirm="Delete this trait?" class="text-red-500" />
+                                    <flux:button
+                                        size="xs"
+                                        icon="trash"
+                                        variant="ghost"
+                                        class="text-red-500"
+                                        x-on:click="$dispatch('confirm-delete', {
+                                            action: 'deleteTrait',
+                                            params: [{{ $trait->id }}],
+                                            message: 'Delete {{ $trait->name }}? This cannot be undone.'
+                                        })"
+                                    />
                                 </div>
                             </div>
                         @endforeach
@@ -249,4 +269,6 @@
             <flux:button wire:click="saveTrait" variant="primary">Save</flux:button>
         </div>
     </flux:modal>
+
+    <x-confirm-delete />
 </div>

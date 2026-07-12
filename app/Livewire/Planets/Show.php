@@ -188,7 +188,7 @@ class Show extends Component
             $nodeMap['npc-'.$n->id] ??= $makeNode('npc-'.$n->id, $n->name, 'NPC', route('npcs.show', $n), $n->image_path);
         }
 
-        $orgs = Organization::where('base_of_operations_planet_id', $this->planet->id)->get();
+        $orgs = Organization::whereHas('bases', fn ($q) => $q->where('planet_id', $this->planet->id))->get();
         foreach ($orgs as $o) {
             $nodeMap['org-'.$o->id] ??= $makeNode('org-'.$o->id, $o->name, 'Organization', route('organizations.show', $o), $o->image_path);
         }

@@ -23,10 +23,15 @@ class PlanetSelect extends Component
 
     public string $newHex = '';
 
+    /** @var array<int> */
+    public array $excludeIds = [];
+
     #[Computed]
     public function planets(): array
     {
-        return Planet::orderBy('sector')->orderBy('hex')->get()->pluck('display_label', 'id')->all();
+        return Planet::orderBy('sector')->orderBy('hex')->get()
+            ->reject(fn (Planet $planet) => in_array($planet->id, $this->excludeIds, true) && $planet->id !== $this->value)
+            ->pluck('display_label', 'id')->all();
     }
 
     #[Computed]

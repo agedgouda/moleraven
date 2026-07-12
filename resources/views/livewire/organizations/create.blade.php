@@ -21,11 +21,6 @@
         </flux:field>
 
         <flux:field>
-            <flux:label>Base of Operations</flux:label>
-            <livewire:components.planet-select wire:model="baseOfOperationsPlanetId" />
-        </flux:field>
-
-        <flux:field>
             <flux:label>Notes</flux:label>
             <flux:textarea wire:model="notes" rows="4" />
         </flux:field>

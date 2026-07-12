@@ -45,7 +45,17 @@
                             <td class="px-4 py-3 text-right">
                                 <div class="flex justify-end gap-2">
                                     <flux:button size="sm" href="{{ route('animals.edit', $animal) }}" wire:navigate icon="pencil" variant="ghost" />
-                                    <flux:button size="sm" wire:click="deleteAnimal({{ $animal->id }})" wire:confirm="Delete {{ $animal->name }}?" icon="trash" variant="ghost" class="text-red-500 hover:text-red-700" />
+                                    <flux:button
+                                        size="sm"
+                                        icon="trash"
+                                        variant="ghost"
+                                        class="text-red-500 hover:text-red-700"
+                                        x-on:click="$dispatch('confirm-delete', {
+                                            action: 'deleteAnimal',
+                                            params: [{{ $animal->id }}],
+                                            message: 'Delete {{ $animal->name }}? This cannot be undone.'
+                                        })"
+                                    />
                                 </div>
                             </td>
                         </tr>
@@ -54,4 +64,6 @@
             </table>
         </div>
     @endif
+
+    <x-confirm-delete />
 </div>

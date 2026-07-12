@@ -127,4 +127,6 @@
             <flux:button wire:click="saveConnection" variant="primary">Save</flux:button>
         </div>
     </flux:modal>
+
+    <x-confirm-delete />
 </div>

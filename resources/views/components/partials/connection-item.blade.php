@@ -14,7 +14,17 @@
     <td class="px-4 py-2 text-right">
         <div class="flex justify-end gap-1">
             <flux:button size="xs" icon="pencil" variant="ghost" wire:click="openConnectionModal({{ $item['id'] }}, '{{ $item['type'] }}')" />
-            <flux:button size="xs" icon="trash" variant="ghost" wire:click="deleteConnection({{ $item['id'] }}, '{{ $item['type'] }}')" wire:confirm="Remove this connection?" class="text-red-500" />
+            <flux:button
+                size="xs"
+                icon="trash"
+                variant="ghost"
+                class="text-red-500"
+                x-on:click="$dispatch('confirm-delete', {
+                    action: 'deleteConnection',
+                    params: [{{ $item['id'] }}, '{{ $item['type'] }}'],
+                    message: 'Remove this connection? This cannot be undone.'
+                })"
+            />
         </div>
     </td>
 </tr>

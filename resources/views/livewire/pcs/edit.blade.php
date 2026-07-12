@@ -99,7 +99,17 @@
                                                 <td class="px-3 py-2 text-right">
                                                     <div class="flex justify-end gap-1">
                                                         <flux:button size="xs" icon="pencil" variant="ghost" wire:click="openCareerModal({{ $term->id }})" />
-                                                        <flux:button size="xs" icon="trash" variant="ghost" wire:click="deleteCareerTerm({{ $term->id }})" wire:confirm="Delete this background term?" class="text-red-500" />
+                                                        <flux:button
+                                                            size="xs"
+                                                            icon="trash"
+                                                            variant="ghost"
+                                                            class="text-red-500"
+                                                            x-on:click="$dispatch('confirm-delete', {
+                                                                action: 'deleteCareerTerm',
+                                                                params: [{{ $term->id }}],
+                                                                message: 'Delete this background term? This cannot be undone.'
+                                                            })"
+                                                        />
                                                     </div>
                                                 </td>
                                             </tr>
@@ -145,7 +155,17 @@
                                         </div>
                                         <div class="flex gap-1">
                                             <flux:button size="xs" icon="pencil" variant="ghost" wire:click="openInventoryModal({{ $item->id }})" />
-                                            <flux:button size="xs" icon="trash" variant="ghost" wire:click="deleteInventoryItem({{ $item->id }})" wire:confirm="Delete this item?" class="text-red-500" />
+                                            <flux:button
+                                                size="xs"
+                                                icon="trash"
+                                                variant="ghost"
+                                                class="text-red-500"
+                                                x-on:click="$dispatch('confirm-delete', {
+                                                    action: 'deleteInventoryItem',
+                                                    params: [{{ $item->id }}],
+                                                    message: 'Delete {{ $item->name }}? This cannot be undone.'
+                                                })"
+                                            />
                                         </div>
                                     </div>
                                 @endforeach

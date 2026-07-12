@@ -27,6 +27,7 @@ class Show extends Component
 
     public function mount(): void
     {
+        $this->organization->loadMissing('bases.planet');
         $this->notes = $this->organization->notes;
     }
 
@@ -50,13 +51,15 @@ class Show extends Component
             'ringColor' => null,
         ])->values()->toArray();
 
-        if ($planet = $this->organization->baseOfOperations) {
+        foreach ($this->organization->bases as $base) {
+            $planet = $base->planet;
             $wd = TravellerMap::getWorldData($planet->sector, $planet->hex) ?? [];
+            $relation = $base->is_headquarters ? $base->headquarters_type->label().' HQ' : 'Base of operations';
             $result[] = [
                 'name' => $planet->name_override ?: ($wd['Name'] ?? ($planet->sector.'/'.$planet->hex)),
                 'label' => 'Planet',
-                'displayLabel' => 'Base of operations',
-                'relation' => 'Base of operations',
+                'displayLabel' => $relation,
+                'relation' => $relation,
                 'route' => route('planets.show', $planet),
                 'imageUrl' => 'data:image/svg+xml;base64,'.base64_encode(PlanetImage::svg(
                     $planet->uwp_override ?: ($wd['UWP'] ?? null),
@@ -69,8 +72,8 @@ class Show extends Component
                     default => null,
                 },
             ];
-            usort($result, fn ($a, $b) => strcmp($a['name'], $b['name']));
         }
+        usort($result, fn ($a, $b) => strcmp($a['name'], $b['name']));
 
         return $result;
     }

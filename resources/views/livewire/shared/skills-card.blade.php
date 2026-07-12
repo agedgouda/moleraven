@@ -16,7 +16,17 @@
                     <div class="flex items-center gap-2">
                         <span class="font-mono text-sm font-semibold text-blue-600 dark:text-blue-400">{{ $skill->level }}</span>
                         <flux:button size="xs" icon="pencil" variant="ghost" wire:click="openSkillModal({{ $skill->id }})" />
-                        <flux:button size="xs" icon="trash" variant="ghost" wire:click="deleteSkill({{ $skill->id }})" wire:confirm="Delete this skill?" class="text-red-500" />
+                        <flux:button
+                            size="xs"
+                            icon="trash"
+                            variant="ghost"
+                            class="text-red-500"
+                            x-on:click="$dispatch('confirm-delete', {
+                                action: 'deleteSkill',
+                                params: [{{ $skill->id }}],
+                                message: 'Delete {{ $skill->name }}? This cannot be undone.'
+                            })"
+                        />
                     </div>
                 </div>
             @endforeach

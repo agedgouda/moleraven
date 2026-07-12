@@ -16,7 +16,7 @@
             $flux.modal('{{ $id }}').close();
         }
     }"
-    x-on:confirm-delete.window="open($event.detail)"
+    x-on:{{ $id }}.window="open($event.detail)"
 >
     <flux:modal name="{{ $id }}" class="max-w-sm">
         <flux:heading size="lg">Confirm Delete</flux:heading>

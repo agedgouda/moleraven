@@ -20,7 +20,6 @@ class OrganizationFactory extends Factory
         return [
             'name' => fake()->company(),
             'type' => fake()->randomElement(self::$types),
-            'base_of_operations_planet_id' => null,
             'notes' => null,
         ];
     }

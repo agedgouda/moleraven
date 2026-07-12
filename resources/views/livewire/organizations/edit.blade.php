@@ -15,22 +15,54 @@
                     <flux:error name="name" />
                 </flux:field>
 
-                <div class="grid grid-cols-2 gap-4">
-                    <flux:field>
-                        <flux:label>Type</flux:label>
-                        <flux:select wire:model="type" placeholder="Select type...">
-                            <option value="">— none —</option>
-                            @foreach($types as $type)
-                                <option value="{{ $type }}">{{ $type }}</option>
-                            @endforeach
-                        </flux:select>
-                    </flux:field>
+                <flux:field>
+                    <flux:label>Type</flux:label>
+                    <flux:select wire:model="type" placeholder="Select type...">
+                        <option value="">— none —</option>
+                        @foreach($types as $type)
+                            <option value="{{ $type }}">{{ $type }}</option>
+                        @endforeach
+                    </flux:select>
+                </flux:field>
+            </div>
 
-                    <flux:field>
-                        <flux:label>Base of Operations</flux:label>
-                        <livewire:components.planet-select wire:model="baseOfOperationsPlanetId" />
-                    </flux:field>
+            {{-- Bases of Operations --}}
+            <div class="rounded-xl border border-zinc-200 p-6 dark:border-zinc-700">
+                <div class="mb-4 flex items-center justify-between">
+                    <flux:heading size="lg">Bases of Operations</flux:heading>
+                    <flux:button size="sm" icon="plus" wire:click="openBaseModal">Add Base</flux:button>
                 </div>
+
+                @if ($this->bases->isEmpty())
+                    <flux:text class="text-sm text-zinc-400">No bases of operations.</flux:text>
+                @else
+                    <div class="space-y-2">
+                        @foreach ($this->bases as $base)
+                            <div class="flex items-center justify-between rounded-lg border border-zinc-100 px-3 py-2 dark:border-zinc-700">
+                                <div>
+                                    <span class="font-medium text-zinc-800 dark:text-zinc-200">{{ $base->planet->display_label }}</span>
+                                    @if ($base->is_headquarters)
+                                        <flux:badge size="sm" color="{{ $base->headquarters_type->color() }}" class="ml-2">{{ $base->headquarters_type->label() }} HQ</flux:badge>
+                                    @endif
+                                </div>
+                                <div class="flex gap-1">
+                                    <flux:button size="xs" icon="pencil" variant="ghost" wire:click="openBaseModal({{ $base->id }})" />
+                                    <flux:button
+                                        size="xs"
+                                        icon="trash"
+                                        variant="ghost"
+                                        class="text-red-500"
+                                        x-on:click="$dispatch('confirm-delete', {
+                                            action: 'deleteBase',
+                                            params: [{{ $base->id }}],
+                                            message: 'Delete this base? This cannot be undone.'
+                                        })"
+                                    />
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
             </div>
 
             {{-- Connections --}}
@@ -157,4 +189,42 @@
             <flux:button wire:click="saveConnection" variant="primary">Save</flux:button>
         </div>
     </flux:modal>
+
+    {{-- Base Modal --}}
+    <flux:modal name="base-modal" class="md:w-80">
+        <flux:heading>{{ $editingBaseId ? 'Edit Base' : 'Add Base' }}</flux:heading>
+        <div class="mt-4 space-y-4">
+            <flux:field>
+                <flux:label>Planet</flux:label>
+                <livewire:components.planet-select
+                    wire:model="baseModalPlanetId"
+                    :exclude-ids="$this->usedBasePlanetIds"
+                    :key="'base-planet-select-'.$baseModalInstance"
+                />
+                <flux:error name="baseModalPlanetId" />
+            </flux:field>
+
+            <flux:field variant="inline">
+                <flux:label>Headquarters</flux:label>
+                <flux:switch wire:model.live="baseModalIsHeadquarters" />
+            </flux:field>
+
+            @if ($baseModalIsHeadquarters)
+                <flux:field>
+                    <flux:label>Headquarters Type</flux:label>
+                    <flux:select wire:model="baseModalHeadquartersType">
+                        @foreach($headquartersTypes as $hqType)
+                            <option value="{{ $hqType->value }}">{{ $hqType->label() }}</option>
+                        @endforeach
+                    </flux:select>
+                </flux:field>
+            @endif
+        </div>
+        <div class="mt-6 flex justify-end gap-2">
+            <flux:modal.close><flux:button variant="ghost">Cancel</flux:button></flux:modal.close>
+            <flux:button wire:click="saveBase" variant="primary">Save</flux:button>
+        </div>
+    </flux:modal>
+
+    <x-confirm-delete />
 </div>

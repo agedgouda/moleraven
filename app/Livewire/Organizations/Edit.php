@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Organizations;
 
+use App\Enums\HeadquartersType;
 use App\Enums\NpcRelationshipType;
 use App\Enums\OrganizationRelationshipType;
 use App\Enums\OrgOrgRelationshipType;
@@ -11,9 +12,11 @@ use App\Models\CharacterOrganization;
 use App\Models\Npc;
 use App\Models\NpcOrganization;
 use App\Models\Organization;
+use App\Models\OrganizationBase;
 use App\Models\OrganizationOrganization;
 use Flux\Flux;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -37,9 +40,18 @@ class Edit extends Component
 
     public ?string $type = '';
 
-    public ?int $baseOfOperationsPlanetId = null;
-
     public ?string $notes = '';
+
+    // Base modal state
+    public ?int $editingBaseId = null;
+
+    public int $baseModalInstance = 0;
+
+    public ?int $baseModalPlanetId = null;
+
+    public bool $baseModalIsHeadquarters = false;
+
+    public string $baseModalHeadquartersType = 'main';
 
     // Connection modal state
     public string $connectionModalType = 'character';
@@ -65,7 +77,6 @@ class Edit extends Component
         $this->organization = $organization;
         $this->name = $organization->name;
         $this->type = $organization->type ?? '';
-        $this->baseOfOperationsPlanetId = $organization->base_of_operations_planet_id;
         $this->notes = $organization->notes ?? '';
     }
 
@@ -79,11 +90,88 @@ class Edit extends Component
         $this->organization->update([
             'name' => $this->name,
             'type' => $this->type ?: null,
-            'base_of_operations_planet_id' => $this->baseOfOperationsPlanetId,
             'notes' => $this->notes ?: null,
         ]);
 
         Flux::toast('Organization saved.');
+    }
+
+    // ---- Bases ----
+
+    /** @return Collection<int, OrganizationBase> */
+    #[Computed]
+    public function bases(): Collection
+    {
+        return $this->organization->bases()->with('planet')->get();
+    }
+
+    /** @return array<int> */
+    #[Computed]
+    public function usedBasePlanetIds(): array
+    {
+        return $this->organization->bases()
+            ->when($this->editingBaseId, fn ($q) => $q->where('id', '!=', $this->editingBaseId))
+            ->pluck('planet_id')
+            ->all();
+    }
+
+    public function openBaseModal(?int $id = null): void
+    {
+        $this->baseModalInstance++;
+
+        if ($id) {
+            $base = OrganizationBase::findOrFail($id);
+            $this->editingBaseId = $id;
+            $this->baseModalPlanetId = $base->planet_id;
+            $this->baseModalIsHeadquarters = $base->is_headquarters;
+            $this->baseModalHeadquartersType = $base->headquarters_type === null ? 'main' : $base->headquarters_type->value;
+        } else {
+            $this->editingBaseId = null;
+            $this->baseModalPlanetId = null;
+            $this->baseModalIsHeadquarters = false;
+            $this->baseModalHeadquartersType = 'main';
+        }
+
+        $this->modal('base-modal')->show();
+    }
+
+    public function saveBase(): void
+    {
+        $this->validate([
+            'baseModalPlanetId' => [
+                'required',
+                'integer',
+                'exists:planets,id',
+                Rule::unique('organization_bases', 'planet_id')
+                    ->where('organization_id', $this->organization->id)
+                    ->ignore($this->editingBaseId),
+            ],
+        ], [
+            'baseModalPlanetId.required' => 'You must select a planet.',
+            'baseModalPlanetId.unique' => 'This organization already has a base on that planet.',
+        ]);
+
+        $data = [
+            'planet_id' => $this->baseModalPlanetId,
+            'is_headquarters' => $this->baseModalIsHeadquarters,
+            'headquarters_type' => $this->baseModalIsHeadquarters ? $this->baseModalHeadquartersType : null,
+        ];
+
+        if ($this->editingBaseId) {
+            OrganizationBase::findOrFail($this->editingBaseId)->update($data);
+        } else {
+            $this->organization->bases()->create($data);
+        }
+
+        unset($this->bases);
+        $this->modal('base-modal')->close();
+        Flux::toast('Base saved.');
+    }
+
+    public function deleteBase(int $id): void
+    {
+        OrganizationBase::findOrFail($id)->delete();
+        unset($this->bases);
     }
 
     // ---- Connections ----
@@ -255,6 +343,7 @@ class Edit extends Component
 
         return view('livewire.organizations.edit', [
             'types' => self::TYPES,
+            'headquartersTypes' => HeadquartersType::cases(),
             'orgRelationshipTypes' => OrganizationRelationshipType::cases(),
             'orgOrgRelationshipTypes' => OrgOrgRelationshipType::cases(),
             'npcRelationshipTypes' => NpcRelationshipType::cases(),

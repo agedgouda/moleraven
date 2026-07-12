@@ -38,6 +38,12 @@ class Planet extends Model
         return $this->hasMany(Animal::class, 'native_planet_id');
     }
 
+    /** @return HasMany<OrganizationBase, $this> */
+    public function organizationBases(): HasMany
+    {
+        return $this->hasMany(OrganizationBase::class);
+    }
+
     /** @return Attribute<string, never> */
     protected function name(): Attribute
     {
