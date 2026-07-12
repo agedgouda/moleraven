@@ -20,6 +20,10 @@ class AnimalGroupSelect extends Component
 
     public string $newGroupName = '';
 
+    public bool $renameModalOpen = false;
+
+    public string $renameGroupName = '';
+
     /** @return array<int, string> */
     #[Computed]
     public function groups(): array
@@ -58,6 +62,31 @@ class AnimalGroupSelect extends Component
         $this->selected = (string) $group->id;
         $this->modalOpen = false;
         Flux::toast('Group added.');
+    }
+
+    public function openRenameModal(): void
+    {
+        if (! $this->value) {
+            return;
+        }
+
+        $this->renameGroupName = AnimalGroup::findOrFail($this->value)->name;
+        $this->renameModalOpen = true;
+    }
+
+    public function renameGroup(): void
+    {
+        $this->validate([
+            'renameGroupName' => 'required|string|max:255',
+        ], [
+            'renameGroupName.required' => 'Please name the group.',
+        ]);
+
+        AnimalGroup::findOrFail($this->value)->update(['name' => $this->renameGroupName]);
+
+        unset($this->groups);
+        $this->renameModalOpen = false;
+        Flux::toast('Group renamed.');
     }
 
     public function render(): View

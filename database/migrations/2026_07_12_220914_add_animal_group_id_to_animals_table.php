@@ -23,6 +23,8 @@ return new class extends Migration
             ->distinct()
             ->pluck('parent_animal_id');
 
+        $groupNumber = 0;
+
         foreach ($parents as $parentId) {
             $parent = DB::table('animals')->where('id', $parentId)->first(['id', 'name']);
 
@@ -30,8 +32,11 @@ return new class extends Migration
                 continue;
             }
 
+            $groupNumber++;
+            $groupName = $groupNumber === 1 ? 'Unnamed Group' : "Unnamed Group {$groupNumber}";
+
             $groupId = DB::table('animal_groups')->insertGetId([
-                'name' => $parent->name,
+                'name' => $groupName,
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);

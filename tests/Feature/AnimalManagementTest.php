@@ -4,6 +4,7 @@ use App\Livewire\Animals\Create as CreateAnimal;
 use App\Livewire\Animals\Edit as EditAnimal;
 use App\Livewire\Animals\Index as IndexAnimals;
 use App\Livewire\Animals\Show as ShowAnimal;
+use App\Livewire\Components\AnimalGroupSelect;
 use App\Models\Animal;
 use App\Models\AnimalGroup;
 use App\Models\User;
@@ -94,5 +95,35 @@ describe('animal groups', function () {
 
         Livewire::test(IndexAnimals::class)
             ->assertSeeInOrder(['Aardvark', 'Grizzly Bear', 'Polar Bear', 'Worker Bee']);
+    });
+
+    it('renames a selected group', function () {
+        $group = AnimalGroup::factory()->create(['name' => 'Unnamed Group']);
+
+        Livewire::test(AnimalGroupSelect::class, ['value' => $group->id])
+            ->call('openRenameModal')
+            ->assertSet('renameGroupName', 'Unnamed Group')
+            ->set('renameGroupName', 'Bees')
+            ->call('renameGroup')
+            ->assertHasNoErrors();
+
+        expect($group->fresh()->name)->toBe('Bees');
+    });
+
+    it('requires a name to rename a group', function () {
+        $group = AnimalGroup::factory()->create(['name' => 'Unnamed Group']);
+
+        Livewire::test(AnimalGroupSelect::class, ['value' => $group->id])
+            ->call('openRenameModal')
+            ->set('renameGroupName', '')
+            ->call('renameGroup')
+            ->assertHasErrors('renameGroupName');
+
+        expect($group->fresh()->name)->toBe('Unnamed Group');
+    });
+
+    it('does not show a rename button when no group is selected', function () {
+        Livewire::test(AnimalGroupSelect::class)
+            ->assertDontSee('openRenameModal', false);
     });
 });
