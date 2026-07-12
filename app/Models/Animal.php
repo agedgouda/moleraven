@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $id
  * @property string $name
  * @property int|null $native_planet_id
- * @property int|null $parent_animal_id
+ * @property int|null $animal_group_id
  * @property int|null $hits
  * @property int|null $speed
  * @property BehaviorType|null $behavior_type
@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $notes
  * @property string|null $image_path
  */
-#[Fillable(['name', 'native_planet_id', 'parent_animal_id', 'hits', 'speed', 'behavior_type', 'behavior_subtype', 'notes', 'image_path'])]
+#[Fillable(['name', 'native_planet_id', 'animal_group_id', 'hits', 'speed', 'behavior_type', 'behavior_subtype', 'notes', 'image_path'])]
 class Animal extends Model
 {
     /** @use HasFactory<AnimalFactory> */
@@ -40,16 +40,10 @@ class Animal extends Model
         return $this->belongsTo(Planet::class, 'native_planet_id');
     }
 
-    /** @return BelongsTo<Animal, $this> */
-    public function parent(): BelongsTo
+    /** @return BelongsTo<AnimalGroup, $this> */
+    public function group(): BelongsTo
     {
-        return $this->belongsTo(Animal::class, 'parent_animal_id');
-    }
-
-    /** @return HasMany<Animal, $this> */
-    public function variants(): HasMany
-    {
-        return $this->hasMany(Animal::class, 'parent_animal_id');
+        return $this->belongsTo(AnimalGroup::class, 'animal_group_id');
     }
 
     /** @return HasMany<AnimalSkill, $this> */

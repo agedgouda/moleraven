@@ -39,6 +39,8 @@ class Edit extends Component
 
     public ?string $notes = null;
 
+    public ?int $animalGroupId = null;
+
     // --- Attack modal ---
     public bool $attackModalOpen = false;
 
@@ -77,10 +79,19 @@ class Edit extends Component
         return $this->animal->traits()->orderBy('name')->get();
     }
 
+    /** @return Collection<int, Animal> */
     #[Computed]
-    public function variants(): Collection
+    public function groupMembers(): Collection
     {
-        return $this->animal->variants()->with('nativePlanet')->orderBy('name')->get();
+        if (! $this->animal->animal_group_id) {
+            return collect();
+        }
+
+        return Animal::where('animal_group_id', $this->animal->animal_group_id)
+            ->whereKeyNot($this->animal->id)
+            ->with('nativePlanet')
+            ->orderBy('name')
+            ->get();
     }
 
     public function mount(Animal $animal): void
@@ -93,6 +104,7 @@ class Edit extends Component
         $this->behaviorType = $animal->behavior_type?->value;
         $this->behaviorSubtype = $animal->behavior_subtype?->value;
         $this->notes = $animal->notes ?? '';
+        $this->animalGroupId = $animal->animal_group_id;
     }
 
     public function save(): void
@@ -107,6 +119,7 @@ class Edit extends Component
             'behavior_type' => $this->behaviorType,
             'behavior_subtype' => $this->behaviorSubtype,
             'notes' => $this->notes ?: null,
+            'animal_group_id' => $this->animalGroupId,
         ]);
 
         Flux::toast('Animal saved.');

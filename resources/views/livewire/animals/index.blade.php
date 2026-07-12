@@ -15,6 +15,7 @@
             <table class="w-full text-sm">
                 <thead class="bg-zinc-50 dark:bg-zinc-800">
                     <tr>
+                        <th class="px-4 py-3 text-left font-semibold text-zinc-600 dark:text-zinc-300">Group</th>
                         <th class="px-4 py-3 text-left font-semibold text-zinc-600 dark:text-zinc-300">Name</th>
                         <th class="px-4 py-3 text-left font-semibold text-zinc-600 dark:text-zinc-300">Behavior</th>
                         <th class="px-4 py-3 text-left font-semibold text-zinc-600 dark:text-zinc-300">Native Planet</th>
@@ -26,6 +27,7 @@
                 <tbody class="divide-y divide-zinc-100 dark:divide-zinc-700">
                     @foreach ($animals as $animal)
                         <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
+                            <td class="px-4 py-3 text-zinc-600 dark:text-zinc-400">{{ $animal->group?->name ?? '—' }}</td>
                             <td class="px-4 py-3">
                                 <a href="{{ route('animals.edit', $animal) }}" class="inline-flex items-center gap-2.5 font-semibold text-zinc-900 hover:text-blue-600 dark:text-white dark:hover:text-blue-400" wire:navigate>
                                     <x-entity-icon :model="$animal" />

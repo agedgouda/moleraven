@@ -3,6 +3,7 @@
 namespace App\Livewire\Animals;
 
 use App\Models\Animal;
+use App\Models\AnimalGroup;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -16,7 +17,7 @@ class Create extends Component
     public string $name = '';
 
     #[Url]
-    public ?int $parent = null;
+    public ?int $group = null;
 
     public function save(): void
     {
@@ -24,7 +25,7 @@ class Create extends Component
 
         $animal = Animal::create([
             'name' => $this->name,
-            'parent_animal_id' => $this->parent,
+            'animal_group_id' => $this->group,
         ]);
 
         $this->redirect(route('animals.edit', $animal), navigate: true);
@@ -32,8 +33,8 @@ class Create extends Component
 
     public function render(): View
     {
-        $parentAnimal = $this->parent ? Animal::find($this->parent) : null;
+        $animalGroup = $this->group ? AnimalGroup::find($this->group) : null;
 
-        return view('livewire.animals.create', compact('parentAnimal'));
+        return view('livewire.animals.create', compact('animalGroup'));
     }
 }

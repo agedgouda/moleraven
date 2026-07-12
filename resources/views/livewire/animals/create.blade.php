@@ -1,7 +1,7 @@
 <div class="flex h-full w-full flex-1 flex-col gap-6 p-6">
     <div class="flex items-center justify-between">
         <flux:heading size="xl">
-            {{ $parentAnimal ? 'Add Variant of ' . $parentAnimal->name : 'New Animal' }}
+            {{ $animalGroup ? 'Add Member of ' . $animalGroup->name : 'New Animal' }}
         </flux:heading>
         <flux:button href="{{ route('animals.index') }}" variant="ghost" icon="arrow-left" wire:navigate>Animals</flux:button>
     </div>

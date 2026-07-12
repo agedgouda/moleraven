@@ -242,7 +242,7 @@ class Show extends Component
     #[Computed]
     public function nativeAnimals()
     {
-        return $this->planet->nativeAnimals()->whereNull('parent_animal_id')->orderBy('name')->get();
+        return $this->planet->nativeAnimals()->orderBy('name')->get();
     }
 
     /** @return list<array{token: string, color: string, typeDesc: string, tempK: string, mass: string}> */

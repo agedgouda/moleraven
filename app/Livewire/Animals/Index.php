@@ -22,9 +22,12 @@ class Index extends Component
     public function render(): View
     {
         $animals = Animal::query()
-            ->with('nativePlanet')
-            ->when($this->search, fn ($q) => $q->where('name', 'like', "%{$this->search}%"))
-            ->orderBy('name')
+            ->select('animals.*')
+            ->leftJoin('animal_groups', 'animal_groups.id', '=', 'animals.animal_group_id')
+            ->with(['nativePlanet', 'group'])
+            ->when($this->search, fn ($q) => $q->where('animals.name', 'like', "%{$this->search}%"))
+            ->orderBy('animal_groups.name')
+            ->orderBy('animals.name')
             ->get();
 
         return view('livewire.animals.index', compact('animals'));

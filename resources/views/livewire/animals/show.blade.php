@@ -1,7 +1,7 @@
 <x-entity-show :name="$animal->name" :image-path="$animal->image_path" :image-alt="$animal->name">
-    @if ($animal->parent)
+    @if ($animal->group)
         <x-slot name="subtitle">
-            <div class="text-base text-zinc-400">(variant of {{ $animal->parent->name }})</div>
+            <div class="text-base text-zinc-400">({{ $animal->group->name }} group)</div>
         </x-slot>
     @endif
 
@@ -34,7 +34,7 @@
         </div>
     </x-slot>
 
-    {{-- 2x2 grid: skills | attacks / traits | variants --}}
+    {{-- 2x2 grid: skills | attacks / traits | group members --}}
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
 
         {{-- Skills --}}
@@ -93,24 +93,24 @@
             </div>
         @endif
 
-        {{-- Variants --}}
-        @if ($this->variants->isNotEmpty())
+        {{-- Group Members --}}
+        @if ($this->groupMembers->isNotEmpty())
             <div class="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-700">
                 <div class="px-6 pt-6 pb-4">
-                    <flux:heading size="lg">Variants</flux:heading>
+                    <flux:heading size="lg">Group Members</flux:heading>
                 </div>
                 <table class="w-full text-sm">
                     <tbody class="divide-y divide-zinc-100 dark:divide-zinc-700">
-                        @foreach ($this->variants as $variant)
+                        @foreach ($this->groupMembers as $member)
                             <tr class="{{ $loop->odd ? 'bg-zinc-200 dark:bg-zinc-800/40' : '' }}">
                                 <td class="px-6 py-3">
-                                    <a href="{{ route('animals.show', $variant) }}" class="inline-flex items-center gap-2 font-medium text-zinc-800 hover:text-blue-600 dark:text-zinc-200">
-                                        <x-entity-icon :model="$variant" />
-                                        {{ $variant->name }}
+                                    <a href="{{ route('animals.show', $member) }}" class="inline-flex items-center gap-2 font-medium text-zinc-800 hover:text-blue-600 dark:text-zinc-200">
+                                        <x-entity-icon :model="$member" />
+                                        {{ $member->name }}
                                     </a>
                                 </td>
-                                <td class="px-4 py-3 text-zinc-500 dark:text-zinc-400">{{ $variant->nativePlanet?->display_label ?? '—' }}</td>
-                                <td class="px-4 py-3 text-zinc-500 dark:text-zinc-400">{{ $variant->hits ? 'Hits ' . $variant->hits : '' }}</td>
+                                <td class="px-4 py-3 text-zinc-500 dark:text-zinc-400">{{ $member->nativePlanet?->display_label ?? '—' }}</td>
+                                <td class="px-4 py-3 text-zinc-500 dark:text-zinc-400">{{ $member->hits ? 'Hits ' . $member->hits : '' }}</td>
                             </tr>
                         @endforeach
                     </tbody>

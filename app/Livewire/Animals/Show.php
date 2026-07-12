@@ -42,9 +42,16 @@ class Show extends Component
 
     /** @return Collection<int, Animal> */
     #[Computed]
-    public function variants(): Collection
+    public function groupMembers(): Collection
     {
-        return $this->animal->variants()->orderBy('name')->get();
+        if (! $this->animal->animal_group_id) {
+            return new Collection;
+        }
+
+        return Animal::where('animal_group_id', $this->animal->animal_group_id)
+            ->whereKeyNot($this->animal->id)
+            ->orderBy('name')
+            ->get();
     }
 
     public function render(): View

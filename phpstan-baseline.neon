@@ -19,12 +19,6 @@ parameters:
 			path: app/Livewire/Animals/Edit.php
 
 		-
-			message: '#^Method App\\Livewire\\Animals\\Edit\:\:variants\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Livewire/Animals/Edit.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$image_path\.$#'
 			identifier: property.notFound
 			count: 2
